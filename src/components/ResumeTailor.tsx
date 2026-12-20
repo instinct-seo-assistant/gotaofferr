@@ -477,7 +477,7 @@ export function ResumeTailor() {
                 {loading ? "Rebuilding your resume…" : "Rebuild resume + cover letter — free"}
               </Button>
               <p className="mt-3 text-center text-xs text-muted-foreground">
-                No account needed for your first rewrite. ~30 seconds, quicker than coffee.
+                No account needed for your first rewrite. Takes a minute or two, quicker than coffee.
               </p>
             </div>
           )
@@ -522,7 +522,7 @@ export function ResumeTailor() {
                   ? tier === "career_pro"
                     ? "199 rewrites included per month"
                     : "129 rewrites included per month"
-                  : "Takes ~30 seconds. Coffee can wait."}
+                  : "Takes a minute or two. Coffee can wait."}
               </p>
             )}
 
