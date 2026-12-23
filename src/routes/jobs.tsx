@@ -309,7 +309,10 @@ function Jobs() {
 
   async function onSearch(e: React.FormEvent) {
     e.preventDefault();
-    if (role.trim().length < 2) return;
+    if (role.trim().length < 2) {
+      setError("Type the job role you want first (at least 2 letters), then tap Find jobs.");
+      return;
+    }
     setSearching(true);
     setError(null);
     setJobs(null);

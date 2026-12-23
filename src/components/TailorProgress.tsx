@@ -26,6 +26,11 @@ export function TailorProgress({ stage }: { stage: TailorStage }) {
         </p>
         <span className="font-display text-sm font-bold text-highlight">{pct}%</span>
       </div>
+      {stage !== "done" ? (
+        <p className="mb-3 text-xs text-muted-foreground">
+          Busy times can take up to two minutes — keep this tab open.
+        </p>
+      ) : null}
 
       <div
         className="h-2 w-full overflow-hidden rounded-full bg-muted"
