@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 const faqs = [
   {
     q: "What file formats can I upload?",
-    a: "PDF resumes are read directly in your browser. You can also paste your resume as plain text if your file is a scan or a format we can't parse.",
+    a: "Resumes are read directly in your browser from a PDF, DOCX, TXT or MD file. If your resume is a scan or an old .doc file, save it as a text PDF, DOCX or TXT first, then upload it.",
   },
   {
     q: "Will the resume pass applicant tracking systems?",
@@ -35,7 +35,7 @@ const faqs = [
   },
   {
     q: "Which countries does the resume tailoring support?",
-    a: "Tailoring follows the resume conventions of 11 job markets, including India, the UK, Germany, Canada, Australia, Singapore and the UAE. It also detects the country of the job you paste in, so a resume for a Dubai role is formatted differently from one for a London role.",
+    a: "Tailoring follows the resume conventions of 25 country formats, including India, the UK, Germany, Canada, Australia, Singapore and the UAE. It also detects the country of the job you paste in, so a resume for a Dubai role is formatted differently from one for a London role.",
   },
   {
     q: "What do the match score and ATS score mean?",

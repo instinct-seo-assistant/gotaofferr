@@ -163,8 +163,8 @@ const GETS = [
   },
   {
     n: "02",
-    h: "11 job markets",
-    p: "Country-aware formatting for 11 job markets, so a resume for Dubai, Germany or the UK follows local conventions instead of one generic template.",
+    h: "25 country formats",
+    p: "Country-aware formatting for 25 country formats, so a resume for Dubai, Germany or the UK follows local conventions instead of one generic template.",
     to: "/guides/dubai-resume-format",
     c: "See a market guide",
   },

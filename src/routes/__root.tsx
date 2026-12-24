@@ -31,6 +31,11 @@ const ADSENSE_CLIENT =
   (import.meta.env.PROD ? "ca-pub-9570238585409638" : undefined);
 
 function NotFoundComponent() {
+  // The 404 renders without a matched route, so it inherits the shell head and
+  // would otherwise ship an empty <title>. Set it here.
+  useEffect(() => {
+    document.title = "Page not found | GotaOfferr";
+  }, []);
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
