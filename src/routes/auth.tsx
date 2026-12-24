@@ -108,6 +108,12 @@ function AuthPage() {
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) navigate({ to: next, replace: true });
     });
+    // With the PKCE flow the code is exchanged after mount, so the session can
+    // arrive a moment later than the first getSession() call.
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session) navigate({ to: next, replace: true });
+    });
+    return () => sub.subscription.unsubscribe();
   }, [navigate, next]);
 
   /** Sends the confirmation link again, for the case where the first one never arrived. */
