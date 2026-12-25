@@ -87,6 +87,13 @@ function humanWait(seconds: number): string {
  * a cool-off that doubles with each violation inside a rolling 24h window,
  * capped per tier. Violations decay automatically when the 24h window rolls.
  */
+/** A user-facing rate-limit error. Callers answer it with HTTP 429, not 200. */
+function rateLimited(message: string): Error {
+  const error = userError(message) as Error & { rateLimited?: boolean };
+  error.rateLimited = true;
+  return error;
+}
+
 export async function enforcePolicy(bucket: RateBucket, identifier: string): Promise<void> {
   const policy = policyFor(bucket);
   const backoff = BACKOFF[policy.tier];
@@ -97,7 +104,7 @@ export async function enforcePolicy(bucket: RateBucket, identifier: string): Pro
     const penaltyStart = windowStart(backoff.maxSeconds);
     const penaltyUntil = await readCount(`${bucket}:cooloff`, id, penaltyStart);
     if (penaltyUntil > Date.now() / 1000) {
-      throw userError(
+      throw rateLimited(
         `${policy.message} You can try again in about ${humanWait(Math.ceil(penaltyUntil - Date.now() / 1000))}.`,
       );
     }
@@ -126,7 +133,7 @@ export async function enforcePolicy(bucket: RateBucket, identifier: string): Pro
       { onConflict: 'bucket,identifier,window_start' } as any,
     );
 
-    throw userError(`${policy.message} You can try again in about ${humanWait(wait)}.`);
+    throw rateLimited(`${policy.message} You can try again in about ${humanWait(wait)}.`);
   } catch (error) {
     if ((error as { userFacing?: boolean })?.userFacing) throw error;
     // Limiter infrastructure failure: fail open, but log it.

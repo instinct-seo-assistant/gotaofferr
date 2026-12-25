@@ -20,11 +20,12 @@ export const Route = createFileRoute("/api/public/pronet/search")({
       POST: async ({ request }) => {
         const { pronetJson, pronetIdentity, pronetUsedRolling, pronetRecordUse } = await import("@/lib/pronet-public.server");
         try {
-          const body = inputSchema.parse(await request.json());
           const { clientIp, enforcePolicy } = await import("@/lib/rate-limit.server");
           const ip = clientIp(request);
+          // Limit before parsing: a flood of malformed bodies is still a flood.
           await enforcePolicy("pronet_search_global", "site");
           await enforcePolicy("pronet_search", (await import("@/lib/anon-tailor.server")).hashValue(ip));
+          const body = inputSchema.parse(await request.json());
 
           const id = await pronetIdentity(request, body.deviceId);
           if (await pronetUsedRolling("pronet:jobs:", id, 50)) {
@@ -41,11 +42,18 @@ export const Route = createFileRoute("/api/public/pronet/search")({
         } catch (error) {
           // A bad payload is the caller's mistake, not a search failure: say so instead of
           // the generic message, so an integration can see what it got wrong.
+          if ((error as { rateLimited?: boolean })?.rateLimited) {
+            return pronetJson(request, { error: (error as Error).message }, 429);
+          }
           if (error instanceof z.ZodError) {
-            return pronetJson(request, {
-              error: "Invalid request. 'role' is required and 'deviceId' must be at least 6 characters.",
-              fields: error.issues.map((i) => ({ path: i.path.join("."), message: i.message })),
-            });
+            return pronetJson(
+              request,
+              {
+                error: "Invalid request. 'role' is required and 'deviceId' must be at least 6 characters.",
+                fields: error.issues.map((i) => ({ path: i.path.join("."), message: i.message })),
+              },
+              400,
+            );
           }
           const { safeErrorMessage } = await import("@/lib/safe-error.server");
           return pronetJson(request, { error: safeErrorMessage("pronet.search", error, "Job search failed. Please try again.") });

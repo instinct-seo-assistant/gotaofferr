@@ -21,10 +21,11 @@ export const Route = createFileRoute("/api/public/pronet/job-alert")({
       POST: async ({ request }) => {
         const { pronetJson } = await import("@/lib/pronet-public.server");
         try {
-          const body = inputSchema.parse(await request.json());
           const { clientIp, enforcePolicy } = await import("@/lib/rate-limit.server");
           const ip = clientIp(request);
+          // Limit before parsing: an alert endpoint is exactly what a spammer aims at.
           await enforcePolicy("pronet_alert", (await import("@/lib/anon-tailor.server")).hashValue(ip));
+          const body = inputSchema.parse(await request.json());
 
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
           const { encryptText } = await import("@/lib/field-crypto.server");
@@ -91,6 +92,19 @@ export const Route = createFileRoute("/api/public/pronet/job-alert")({
           }
           return pronetJson(request, { ok: true, firstEmailSent });
         } catch (error) {
+          if ((error as { rateLimited?: boolean })?.rateLimited) {
+            return pronetJson(request, { error: (error as Error).message }, 429);
+          }
+          if (error instanceof z.ZodError) {
+            return pronetJson(
+              request,
+              {
+                error: "Invalid request. Send a valid email, role, localHour and timezone.",
+                fields: error.issues.map((i) => ({ path: i.path.join("."), message: i.message })),
+              },
+              400,
+            );
+          }
           const { safeErrorMessage } = await import("@/lib/safe-error.server");
           return pronetJson(request, { error: safeErrorMessage("pronet.jobAlert", error, "Could not set this alert. Please try again.") });
         }

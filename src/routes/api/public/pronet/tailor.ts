@@ -21,12 +21,13 @@ export const Route = createFileRoute("/api/public/pronet/tailor")({
         // Read the body once up front so the catch below can still see deviceId.
         const rawBody = (await request.json().catch(() => ({}))) as Record<string, unknown>;
         try {
-          const body = inputSchema.parse(rawBody);
           const { clientIp, enforcePolicy } = await import("@/lib/rate-limit.server");
           const { hashValue, firstRunChoice, recordFirstRun } = await import("@/lib/anon-tailor.server");
           const ip = clientIp(request);
+          // Limit before parsing, so malformed floods hit the same wall as real work.
           await enforcePolicy("pronet_tailor_global", "site");
           await enforcePolicy("pronet_tailor", hashValue(ip));
+          const body = inputSchema.parse(rawBody);
 
           // Same identity shape as gotaofferr.com's anon tailor: device fingerprint + IP.
           // ProNet's deviceId stands in for the cookie id (cross-site cookies don't stick).
@@ -45,6 +46,19 @@ export const Route = createFileRoute("/api/public/pronet/tailor")({
           if (bigFirst) await recordFirstRun(identity);
           return pronetJson(request, { result });
         } catch (error) {
+          if ((error as { rateLimited?: boolean })?.rateLimited) {
+            return pronetJson(request, { error: (error as Error).message }, 429);
+          }
+          if (error instanceof z.ZodError) {
+            return pronetJson(
+              request,
+              {
+                error: "Invalid request. Send resume text, the job description and a deviceId of at least 6 characters.",
+                fields: error.issues.map((i) => ({ path: i.path.join("."), message: i.message })),
+              },
+              400,
+            );
+          }
           const { safeErrorMessage } = await import("@/lib/safe-error.server");
           return pronetJson(request, { error: safeErrorMessage("pronet.tailor", error, "Could not tailor this resume. Please try again.") });
         }
