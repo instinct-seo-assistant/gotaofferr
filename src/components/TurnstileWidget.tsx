@@ -26,18 +26,44 @@ declare global {
 
 let scriptPromise: Promise<void> | null = null;
 
+/**
+ * Wait until the Turnstile API is actually usable.
+ *
+ * The script tag can already be in the document when a second widget mounts (a
+ * client-side navigation back to the form, or two widgets on one page). Its load
+ * event has then already fired, so listening for it never resolves and the
+ * widget silently never appears. Poll for the API instead, and give up after a
+ * few seconds so the caller can tell the customer something.
+ */
+function waitForApi(timeoutMs = 6000): Promise<void> {
+  if (window.turnstile) return Promise.resolve();
+  return new Promise<void>((resolve, reject) => {
+    const started = Date.now();
+    const tick = () => {
+      if (window.turnstile) return resolve();
+      if (Date.now() - started > timeoutMs) return reject(new Error("turnstile-api-timeout"));
+      window.setTimeout(tick, 120);
+    };
+    tick();
+  });
+}
+
 function loadScript(): Promise<void> {
   if (typeof window === "undefined") return Promise.resolve();
   if (window.turnstile) return Promise.resolve();
   if (scriptPromise) return scriptPromise;
   scriptPromise = new Promise<void>((resolve, reject) => {
-    const s = document.createElement("script");
-    s.src = TURNSTILE_SCRIPT_URL;
-    s.async = true;
-    s.defer = true;
-    s.onload = () => resolve();
-    s.onerror = () => reject(new Error("turnstile-script-failed"));
-    document.head.appendChild(s);
+    const existing = document.querySelector<HTMLScriptElement>(`script[src^="${TURNSTILE_SCRIPT_URL}"]`);
+    if (!existing) {
+      const s = document.createElement("script");
+      s.src = TURNSTILE_SCRIPT_URL;
+      s.async = true;
+      s.defer = true;
+      s.onerror = () => reject(new Error("turnstile-script-failed"));
+      document.head.appendChild(s);
+    }
+    // Resolve when the API appears, whichever way the script got there.
+    waitForApi().then(resolve).catch(reject);
   });
   return scriptPromise;
 }
@@ -62,7 +88,13 @@ export function TurnstileWidget({
     let cancelled = false;
     loadScript()
       .then(() => {
-        if (cancelled || !hostRef.current || !window.turnstile) return;
+        if (cancelled || !hostRef.current) return;
+        if (!window.turnstile) {
+          // Script present but the API never initialised: say so instead of
+          // leaving a dead button behind.
+          cb.current(null);
+          return;
+        }
         widgetId.current = window.turnstile.render(hostRef.current, {
           sitekey: TURNSTILE_SITE_KEY,
           theme: "dark",
