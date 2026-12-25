@@ -144,8 +144,18 @@ export const changePassword = createServerFn({ method: "POST" })
     const { error: signInError } = await verifier.auth.signInWithPassword({
       email,
       password: data.currentPassword,
+      options: { captchaToken: data.captchaToken },
     });
-    if (signInError) throw new Error("Your current password is incorrect.");
+    if (signInError) {
+      // Captcha protection rejects the call before the password is even checked.
+      // Never tell a customer their password is wrong when the check never ran.
+      const reason = `${signInError.message ?? ""} ${(signInError as { code?: string }).code ?? ""}`;
+      if (/captcha/i.test(reason)) {
+        throw new Error("The verification box did not pass. Tick it again, then press Continue.");
+      }
+      if (/rate|too many/i.test(reason)) throw new Error("Too many attempts. Wait a minute and try again.");
+      throw new Error("Your current password is incorrect.");
+    }
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.auth.admin.updateUserById(context.userId, {

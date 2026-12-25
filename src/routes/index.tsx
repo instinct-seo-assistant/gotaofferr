@@ -1130,7 +1130,7 @@ function Index() {
                 >
                   <Link to="/ats-checker">ATS score checker</Link>
                 </Button>
-                <small className="hp-sub">Free ATS score in 20 seconds</small>
+                <small className="hp-sub">Free ATS score in under a minute</small>
               </span>
             </div>
 

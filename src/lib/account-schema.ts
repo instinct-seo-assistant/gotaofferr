@@ -16,4 +16,6 @@ export const runIdSchema = z.object({ id: z.string().uuid() });
 export const passwordChangeSchema = z.object({
   currentPassword: z.string().min(1).max(72),
   newPassword: z.string().min(8).max(72),
+  /** Supabase captcha (Turnstile) token for the re-authentication call. */
+  captchaToken: z.string().max(4000).optional(),
 });

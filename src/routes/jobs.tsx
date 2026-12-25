@@ -4,7 +4,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { RouteError } from "@/components/RouteError";
 import { RouteNotFound } from "@/components/RouteNotFound";
 import { useServerFn } from "@tanstack/react-start";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Bell, Briefcase, Loader2, Search } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -209,6 +209,7 @@ function Jobs() {
 
 
   const [role, setRole] = useState("");
+  const roleRef = useRef<HTMLInputElement>(null);
   const [location, setLocation] = useState("");
   const [remoteOnly, setRemoteOnly] = useState(false);
   const [experience, setExperience] = useState("");
@@ -311,6 +312,9 @@ function Jobs() {
     e.preventDefault();
     if (role.trim().length < 2) {
       setError("Type the job role you want first (at least 2 letters), then tap Find jobs.");
+      // Put the cursor where the fix is, so the message is never a dead end.
+      roleRef.current?.focus();
+      roleRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
     setSearching(true);
@@ -485,6 +489,7 @@ function Jobs() {
                 <Label htmlFor="role">Job role</Label>
                 <Input
                   id="role"
+                  ref={roleRef}
                   list="role-suggestions"
                   value={role}
                   onChange={(e) => setRole(e.target.value)}

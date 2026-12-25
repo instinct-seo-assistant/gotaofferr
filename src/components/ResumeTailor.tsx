@@ -32,6 +32,7 @@ import {
 } from "@/components/ui/dialog";
 import { assertLooksLikeResume, assertValidResumeFile, extractPdfText, isPdfFile } from "@/lib/extract-pdf";
 import { buildCoverLetterPdf, buildResumePdf, slug } from "@/lib/resume-pdf";
+import { savePdf } from "@/lib/save-pdf";
 import { getUsage, tailorResume, type TailoredResume } from "@/lib/tailor.functions";
 import { runQueued, queueMessage } from "@/lib/ai-queue";
 
@@ -121,6 +122,7 @@ export function ResumeTailor() {
 
   const [resume, setResume] = useState("");
   const [fileName, setFileName] = useState("");
+  const [pasteMode, setPasteMode] = useState(false);
   const [jobDescription, setJobDescription] = useState("");
   const [company, setCompany] = useState("");
   const [role, setRole] = useState("");
@@ -305,7 +307,8 @@ export function ResumeTailor() {
         kind === "resume"
           ? await buildResumePdf(result)
           : await buildCoverLetterPdf(result, company, role);
-      doc.save(`${base}-${kind === "resume" ? "resume" : "cover-letter"}.pdf`);
+      savePdf(doc, `${base}-${kind === "resume" ? "resume" : "cover-letter"}.pdf`);
+      toast.success(`${kind === "resume" ? "Resume" : "Cover letter"} PDF downloaded.`);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not build the PDF");
     } finally {
@@ -401,6 +404,25 @@ export function ResumeTailor() {
               <span className="tl-wait mt-2 rounded-full border border-primary/40 px-3 py-1 text-xs text-primary">Coco is waiting to sniff it 🐾</span>
             )}
           </button>
+          <button
+            type="button"
+            onClick={() => setPasteMode((v) => !v)}
+            className="mt-3 text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
+          >
+            {pasteMode ? "Hide the paste box" : "No file handy? Paste your resume text"}
+          </button>
+          {pasteMode ? (
+            <Textarea
+              aria-label="Paste your resume text"
+              value={resume}
+              onChange={(e) => {
+                setResume(e.target.value);
+                setFileName("");
+              }}
+              placeholder="Paste your whole resume here — headings, bullets, dates, the lot."
+              className="mt-2 min-h-48 resize-y text-sm"
+            />
+          ) : null}
         </Card>
 
         <Card className="tl-card flex flex-col p-6">

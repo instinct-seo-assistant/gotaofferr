@@ -459,7 +459,10 @@ function Pricing() {
         Razorpay and charged in {pricing.code}, with taxes calculated at checkout. International
         cards, bank transfers (ACH, SEPA, CHAPS, SWIFT) and local methods like Trustly, GiroPay and
         SofortPay are supported, alongside UPI, netbanking and wallets in India.</span>
-        <span className="tl-pm-xs">Try free, upgrade only while you apply, cancel any time. Tax at checkout.</span>
+        <span className="tl-pm-xs">
+          Try free, upgrade only while you apply. You pay in {pricing.code} via Razorpay, tax at
+          checkout. Cancel any time.
+        </span>
         <span className="tl-pm-short">
           Priced by how many tailored resumes you send. Try free, upgrade only while you apply, cancel any
           time. You pay in {pricing.code}, securely via Razorpay, tax at checkout.
@@ -468,7 +471,9 @@ function Pricing() {
       <p className="tl-ar mt-4 max-w-2xl lg:max-w-6xl rounded-xl border border-border bg-card/60 px-4 py-3 text-sm text-card-foreground">
         <strong>Auto-renewal:</strong> every paid pack is a monthly subscription. By paying, you
         authorise an automatic charge of the same amount every month on the same date until you
-        cancel. Cancel anytime from your account — you keep access until the end of the paid month.
+        cancel. Razorpay's payment sheet shows the plan as running month by month for its term; you
+        can stop it at any point from Account → Subscription → Cancel plan, and you keep access
+        until the end of the paid month.
         See{" "}
         <Link to="/terms" className="underline hover:text-foreground">
           Terms
