@@ -143,7 +143,7 @@ function AuthPage() {
   async function signIn(e: React.FormEvent) {
     e.preventDefault();
     if (!captchaToken) {
-      return toast.error("Please complete the quick human check below, then try again.");
+      return toast.error("The human check has not loaded yet. Give it a second, then press the button again.");
     }
     setBusy(true);
     const { error } = await supabase.auth.signInWithPassword({
@@ -175,7 +175,7 @@ function AuthPage() {
       return toast.error("Enter your email address first, then tap “Forgot password?”.");
     }
     if (!captchaToken) {
-      return toast.error("Please complete the quick human check below, then try again.");
+      return toast.error("The human check has not loaded yet. Give it a second, then press the button again.");
     }
     setBusy(true);
     const { error } = await supabase.auth.resetPasswordForEmail(address, {
@@ -240,7 +240,7 @@ function AuthPage() {
     if (password !== confirmPassword) return toast.error("Passwords do not match. Please re-enter them.");
 
     if (!captchaToken) {
-      return toast.error("Please complete the quick human check below, then try again.");
+      return toast.error("The human check has not loaded yet. Give it a second, then press the button again.");
     }
     setBusy(true);
     const { data, error } = await supabase.auth.signUp({
@@ -520,7 +520,10 @@ function AuthPage() {
                       <p className="text-xs text-destructive">Passwords do not match.</p>
                     ) : null}
                   </div>
-                  <Button className="w-full" disabled={busy} type="submit">
+                  <div className="space-y-2">
+                    <TurnstileWidget onToken={setCaptchaToken} />
+                  </div>
+                  <Button className="w-full" disabled={busy || !captchaToken} type="submit">
                     {busy ? <Loader2 className="size-4 animate-spin" /> : null} Create free account
                   </Button>
                 </form>
