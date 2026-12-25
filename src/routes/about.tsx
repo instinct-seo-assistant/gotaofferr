@@ -4,21 +4,21 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About Terbey — Why We Built a Resume Rewriter" },
+      { title: "About GotaOfferr — Why We Built a Resume Rewriter" },
       {
         name: "description",
         content:
-          "Terbey was built for job seekers tired of manually rewriting the same resume for every company they apply to.",
+          "GotaOfferr was built for job seekers tired of manually rewriting the same resume for every company they apply to.",
       },
-      { property: "og:title", content: "About Terbey — Why We Built a Resume Rewriter" },
+      { property: "og:title", content: "About GotaOfferr — Why We Built a Resume Rewriter" },
       {
         property: "og:description",
         content:
-          "Terbey was built for job seekers tired of manually rewriting the same resume for every company they apply to.",
+          "GotaOfferr was built for job seekers tired of manually rewriting the same resume for every company they apply to.",
       },
-      { property: "og:url", content: "https://terbey.com/about" },
+      { property: "og:url", content: "https://gotaofferr.com/about" },
     ],
-    links: [{ rel: "canonical", href: "https://terbey.com/about" }],
+    links: [{ rel: "canonical", href: "https://gotaofferr.com/about" }],
   }),
   component: About,
 });
@@ -26,25 +26,25 @@ export const Route = createFileRoute("/about")({
 
 const AB_CSS = `
 @font-face{font-family:"HPInst";src:url("/m/inst.ttf") format("truetype");font-style:italic;font-display:swap}
-.abp{--y:#073f89;--cream:#073f89;background:#fffffd;color:var(--cream);padding-bottom:70px}
+.abp{--y:#ffd600;--cream:#f6f1d6;background:#000;color:var(--cream);padding-bottom:70px}
 .abp *{box-sizing:border-box}
 .abp .site-container-x{max-width:1180px;margin:0 auto}
-.ab-hero{position:relative;padding:48px 20px 34px;text-align:center;background:radial-gradient(55% 60% at 50% 0%,rgba(7,63,137,.16),transparent 72%)}
-.ab-hero:before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(7,63,137,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(7,63,137,.045) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:linear-gradient(#fffffd 20%,transparent);mask-image:linear-gradient(#fffffd 20%,transparent)}
+.ab-hero{position:relative;padding:48px 20px 34px;text-align:center;background:radial-gradient(55% 60% at 50% 0%,rgba(255,214,0,.16),transparent 72%)}
+.ab-hero:before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:linear-gradient(#000 20%,transparent);mask-image:linear-gradient(#000 20%,transparent)}
 .ab-hero>*{position:relative}
 .ab-mono{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.78rem;letter-spacing:.04em;color:var(--y)}
-.ab-sticker{display:inline-block;margin-bottom:14px;background:var(--y);color:#fffffd;font-weight:700;font-size:.82rem;padding:6px 14px;border-radius:999px;transform:rotate(-2deg);box-shadow:3px 3px 0 #073f89,0 0 0 2px var(--y);transition:transform .25s}
+.ab-sticker{display:inline-block;margin-bottom:14px;background:var(--y);color:#000;font-weight:700;font-size:.82rem;padding:6px 14px;border-radius:999px;transform:rotate(-2deg);box-shadow:3px 3px 0 #000,0 0 0 2px var(--y);transition:transform .25s}
 .ab-sticker:hover{animation:ab-wig .55s}
 @keyframes ab-wig{25%{transform:rotate(-8deg) scale(1.08)}60%{transform:rotate(6deg) scale(1.08)}100%{transform:rotate(-2deg)}}
 .ab-h1{margin:16px auto 0;font-family:var(--font-display,inherit);font-weight:700;text-transform:uppercase;line-height:.95;letter-spacing:-.015em;font-size:clamp(2.3rem,7.4vw,4.8rem);max-width:15em}
 .ab-h1 span{display:block}
-.ab-h1 mark{background:var(--y);color:#fffffd;padding:0 .12em;display:inline-block;transform:rotate(-1deg);line-height:1}
+.ab-h1 mark{background:var(--y);color:#000;padding:0 .12em;display:inline-block;transform:rotate(-1deg);line-height:1}
 .ab-cur{font-family:"HPInst",Georgia,serif;font-style:italic;text-transform:none;color:var(--y);font-weight:400;font-size:1.06em;line-height:.9;display:inline-block;transition:transform .3s}
 .ab-h1:hover .ab-cur{transform:rotate(-2deg) scale(1.05)}
-.ab-sub{max-width:36rem;margin:18px auto 0;font-size:1.05rem;line-height:1.55;color:rgba(0,0,0,.72);text-wrap:balance}
+.ab-sub{max-width:36rem;margin:18px auto 0;font-size:1.05rem;line-height:1.55;color:rgba(246,241,214,.72);text-wrap:balance}
 .ab-rise{opacity:0;transform:translateY(.6em);animation:ab-rise .6s cubic-bezier(.2,.8,.2,1) var(--d,0s) forwards}
 @keyframes ab-rise{to{opacity:1;transform:none}}
-.ab-mq{border-block:1px solid rgba(7,63,137,.15);background:var(--y);color:#fffffd;overflow:hidden;white-space:nowrap;transform:rotate(-1deg);margin:0 -2%}
+.ab-mq{border-block:1px solid rgba(255,255,255,.15);background:var(--y);color:#000;overflow:hidden;white-space:nowrap;transform:rotate(-1deg);margin:0 -2%}
 .ab-mq-in{display:inline-flex;animation:ab-mq 28s linear infinite}
 .ab-mq-in span{font-family:var(--font-display,inherit);font-weight:800;font-size:1.25rem;padding:13px 0;letter-spacing:.02em}
 .ab-mq-in b{margin:0 .7em}
@@ -55,64 +55,64 @@ const AB_CSS = `
 .ab-mq+.ab-sec,.ab-sec:first-of-type{padding-top:84px}
 .ab-eyebrow{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.78rem;color:var(--y);letter-spacing:.04em}
 .ab-h2{font-family:var(--font-display,inherit);font-weight:700;text-transform:uppercase;line-height:1;letter-spacing:-.01em;font-size:clamp(1.9rem,4.4vw,3.2rem);margin:10px 0 0}
-.ab-h2 mark{background:var(--y);color:#fffffd;padding:0 .12em;display:inline-block;transform:rotate(-1deg);line-height:1}
+.ab-h2 mark{background:var(--y);color:#000;padding:0 .12em;display:inline-block;transform:rotate(-1deg);line-height:1}
 .ab-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:56px}
-.ab-stat{border:1px solid rgba(7,63,137,.2);border-radius:22px;padding:26px 22px;background:linear-gradient(160deg,rgba(7,63,137,.07),rgba(7,63,137,.015));transition:transform .25s,border-color .25s}
-.ab-stat:hover{transform:translateY(-5px);border-color:rgba(7,63,137,.7)}
+.ab-stat{border:1px solid rgba(255,214,0,.2);border-radius:22px;padding:26px 22px;background:linear-gradient(160deg,rgba(255,214,0,.07),rgba(255,255,255,.015));transition:transform .25s,border-color .25s}
+.ab-stat:hover{transform:translateY(-5px);border-color:rgba(255,214,0,.7)}
 .ab-stat b{display:block;font-family:var(--font-display,inherit);font-size:clamp(2.6rem,4.6vw,4rem);line-height:1;color:var(--y)}
-.ab-stat span{display:block;margin-top:8px;color:rgba(0,0,0,.72);font-size:.95rem;line-height:1.4}
+.ab-stat span{display:block;margin-top:8px;color:rgba(246,241,214,.72);font-size:.95rem;line-height:1.4}
 .ab-story{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:34px;margin-top:34px;align-items:stretch}
 .ab-tabs{display:flex;flex-direction:column;gap:10px}
-.ab-tab{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:14px;align-items:center;padding:16px 18px;border:1px solid rgba(7,63,137,.12);border-radius:18px;color:rgba(0,0,0,.7);transition:all .25s}
+.ab-tab{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:14px;align-items:center;padding:16px 18px;border:1px solid rgba(255,255,255,.12);border-radius:18px;color:rgba(246,241,214,.7);transition:all .25s}
 .ab-tab i{font-style:normal;font-family:ui-monospace,Menlo,monospace;font-size:.8rem;color:var(--y)}
-.ab-tab:hover{border-color:rgba(7,63,137,.5);transform:translateX(4px)}
+.ab-tab:hover{border-color:rgba(255,214,0,.5);transform:translateX(4px)}
 .ab-tab:focus-visible{outline:2px solid var(--y);outline-offset:2px}
-.ab-tab[aria-selected=true]{background:var(--y);color:#fffffd;border-color:var(--y);font-weight:700}
-.ab-tab[aria-selected=true] i{color:#fffffd}
-.ab-stage{position:relative;border:1px solid rgba(7,63,137,.3);border-radius:26px;padding:42px 40px;background:linear-gradient(160deg,rgba(7,63,137,.1),rgba(7,63,137,.015));overflow:hidden;min-height:300px}
-.ab-big{position:absolute;right:22px;top:-18px;font-family:var(--font-display,inherit);font-weight:800;font-size:11rem;line-height:1;color:rgba(7,63,137,.1);pointer-events:none}
+.ab-tab[aria-selected=true]{background:var(--y);color:#000;border-color:var(--y);font-weight:700}
+.ab-tab[aria-selected=true] i{color:#000}
+.ab-stage{position:relative;border:1px solid rgba(255,214,0,.3);border-radius:26px;padding:42px 40px;background:linear-gradient(160deg,rgba(255,214,0,.1),rgba(255,255,255,.015));overflow:hidden;min-height:300px}
+.ab-big{position:absolute;right:22px;top:-18px;font-family:var(--font-display,inherit);font-weight:800;font-size:11rem;line-height:1;color:rgba(255,214,0,.1);pointer-events:none}
 .ab-stage h3{position:relative;font-family:var(--font-display,inherit);text-transform:uppercase;font-size:clamp(1.6rem,3vw,2.4rem);line-height:1.05;margin:0}
 .ab-stage h3 em{font-family:"HPInst",Georgia,serif;text-transform:none;color:var(--y);font-weight:400}
-.ab-stage p{position:relative;margin:18px 0 0;font-size:1.12rem;line-height:1.7;color:rgba(0,0,0,.82);max-width:44rem}
+.ab-stage p{position:relative;margin:18px 0 0;font-size:1.12rem;line-height:1.7;color:rgba(246,241,214,.82);max-width:44rem}
 .ab-swap{animation:ab-swap .45s cubic-bezier(.2,.8,.2,1)}
 @keyframes ab-swap{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
 .ab-bar{position:absolute;left:0;bottom:0;height:4px;background:var(--y);width:0;transition:width .4s}
-.ab-calc{margin-top:34px;border:1px solid rgba(7,63,137,.3);border-radius:26px;padding:34px 38px;background:linear-gradient(160deg,rgba(7,63,137,.07),rgba(7,63,137,.015))}
+.ab-calc{margin-top:34px;border:1px solid rgba(255,214,0,.3);border-radius:26px;padding:34px 38px;background:linear-gradient(160deg,rgba(255,214,0,.07),rgba(255,255,255,.015))}
 .ab-calc-top{display:flex;flex-wrap:wrap;gap:18px 40px;align-items:center;justify-content:space-between}
 .ab-calc label{font-size:1.05rem}
 .ab-calc output{font-family:var(--font-display,inherit);font-size:2rem;color:var(--y);margin-left:8px}
-.ab-range{-webkit-appearance:none;appearance:none;width:min(520px,100%);height:8px;border-radius:99px;background:rgba(7,63,137,.14);outline:none}
-.ab-range::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:var(--y);border:3px solid #073f89;box-shadow:0 0 0 2px var(--y);cursor:grab}
-.ab-range::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--y);border:3px solid #073f89;box-shadow:0 0 0 2px var(--y);cursor:grab}
+.ab-range{-webkit-appearance:none;appearance:none;width:min(520px,100%);height:8px;border-radius:99px;background:rgba(255,255,255,.14);outline:none}
+.ab-range::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:var(--y);border:3px solid #000;box-shadow:0 0 0 2px var(--y);cursor:grab}
+.ab-range::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--y);border:3px solid #000;box-shadow:0 0 0 2px var(--y);cursor:grab}
 .ab-race{margin-top:26px;display:grid;gap:14px}
 .ab-row{display:grid;grid-template-columns:150px minmax(0,1fr) 150px;gap:16px;align-items:center;font-size:.95rem}
-.ab-track{height:30px;border-radius:99px;background:rgba(7,63,137,.07);overflow:hidden}
+.ab-track{height:30px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
 .ab-fill{height:100%;border-radius:99px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
 .ab-row b{font-family:var(--font-display,inherit);font-size:1.2rem;text-align:right}
-.ab-note{margin:18px 0 0;font-size:.82rem;color:rgba(0,0,0,.5)}
-.ab-coco{display:grid;grid-template-columns:auto minmax(0,1fr);gap:34px;align-items:center;margin-top:34px;border:1px dashed rgba(7,63,137,.45);border-radius:26px;padding:34px 38px}
-.ab-cat{all:unset;cursor:pointer;width:150px;height:150px;border-radius:50%;background:var(--y);display:grid;place-items:center;font-size:76px;box-shadow:0 0 0 6px #073f89,0 0 0 8px var(--y);transition:transform .25s}
+.ab-note{margin:18px 0 0;font-size:.82rem;color:rgba(246,241,214,.5)}
+.ab-coco{display:grid;grid-template-columns:auto minmax(0,1fr);gap:34px;align-items:center;margin-top:34px;border:1px dashed rgba(255,214,0,.45);border-radius:26px;padding:34px 38px}
+.ab-cat{all:unset;cursor:pointer;width:150px;height:150px;border-radius:50%;background:var(--y);display:grid;place-items:center;font-size:76px;box-shadow:0 0 0 6px #000,0 0 0 8px var(--y);transition:transform .25s}
 .ab-cat:hover{transform:rotate(-6deg) scale(1.06)}
-.ab-cat:focus-visible{outline:3px solid #073f89;outline-offset:6px}
+.ab-cat:focus-visible{outline:3px solid #fff;outline-offset:6px}
 .ab-cat.ab-pop{animation:ab-pop .45s}
 @keyframes ab-pop{30%{transform:scale(1.18) rotate(8deg)}100%{transform:none}}
 .ab-say{font-family:var(--font-display,inherit);text-transform:uppercase;font-size:clamp(1.4rem,3vw,2.3rem);line-height:1.1;min-height:2.3em}
 .ab-say em{font-family:"HPInst",Georgia,serif;text-transform:none;color:var(--y);font-weight:400}
-.ab-hint{margin-top:10px;font-size:.85rem;color:rgba(0,0,0,.55)}
+.ab-hint{margin-top:10px;font-size:.85rem;color:rgba(246,241,214,.55)}
 .ab-gets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:34px}
-.ab-card{position:relative;display:flex;flex-direction:column;border:1px solid rgba(7,63,137,.2);border-radius:24px;padding:26px 24px;background:linear-gradient(160deg,rgba(7,63,137,.07),rgba(7,63,137,.015));transition:transform .25s,border-color .25s,box-shadow .25s;text-decoration:none;color:inherit}
-.ab-card:hover{transform:translateY(-6px) rotate(-.6deg);border-color:rgba(7,63,137,.8);box-shadow:0 18px 44px -22px rgba(7,63,137,.5)}
+.ab-card{position:relative;display:flex;flex-direction:column;border:1px solid rgba(255,214,0,.2);border-radius:24px;padding:26px 24px;background:linear-gradient(160deg,rgba(255,214,0,.07),rgba(255,255,255,.015));transition:transform .25s,border-color .25s,box-shadow .25s;text-decoration:none;color:inherit}
+.ab-card:hover{transform:translateY(-6px) rotate(-.6deg);border-color:rgba(255,214,0,.8);box-shadow:0 18px 44px -22px rgba(255,214,0,.5)}
 .ab-card .n{font-family:var(--font-display,inherit);font-size:2.4rem;color:var(--y);line-height:1}
 .ab-card h3{margin:14px 0 0;font-family:var(--font-display,inherit);text-transform:uppercase;font-size:1.25rem;line-height:1.1}
-.ab-card p{margin:12px 0 0;color:rgba(0,0,0,.75);line-height:1.6;font-size:.96rem;flex:1}
+.ab-card p{margin:12px 0 0;color:rgba(246,241,214,.75);line-height:1.6;font-size:.96rem;flex:1}
 .ab-card .go{margin-top:18px;color:var(--y);font-weight:700;font-size:.9rem}
 .ab-card:hover .go{letter-spacing:.03em}
 .ab-more{margin-top:34px;display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center}
-.ab-chip{border:1px solid rgba(7,63,137,.4);color:var(--y);border-radius:999px;padding:7px 16px;font-size:.9rem;text-decoration:none;transition:all .2s}
-.ab-chip:hover{background:var(--y);color:#fffffd;transform:translateY(-2px)}
-.ab-end{margin-top:60px;border-top:1px solid rgba(7,63,137,.12);padding-top:28px;display:flex;flex-wrap:wrap;gap:22px;align-items:center;justify-content:space-between}
-.ab-end p{max-width:46rem;margin:0;color:rgba(0,0,0,.6);font-size:.9rem;line-height:1.6}
-.ab-cta{display:inline-block;background:var(--y);color:#fffffd;font-weight:800;border-radius:999px;padding:14px 28px;text-decoration:none;transition:transform .2s}
+.ab-chip{border:1px solid rgba(255,214,0,.4);color:var(--y);border-radius:999px;padding:7px 16px;font-size:.9rem;text-decoration:none;transition:all .2s}
+.ab-chip:hover{background:var(--y);color:#000;transform:translateY(-2px)}
+.ab-end{margin-top:60px;border-top:1px solid rgba(255,255,255,.12);padding-top:28px;display:flex;flex-wrap:wrap;gap:22px;align-items:center;justify-content:space-between}
+.ab-end p{max-width:46rem;margin:0;color:rgba(246,241,214,.6);font-size:.9rem;line-height:1.6}
+.ab-cta{display:inline-block;background:var(--y);color:#000;font-weight:800;border-radius:999px;padding:14px 28px;text-decoration:none;transition:transform .2s}
 .ab-cta:hover{transform:translateY(-3px) rotate(-1deg)}
 @media (min-width:900px){.ab-h1{max-width:1700px;font-size:clamp(2.2rem,4.1vw,4.6rem)}.ab-h1 span{display:inline}.ab-h1 span+span{margin-left:.25em}.ab-h1{white-space:nowrap}}
 @media (min-width:1500px){.abp.site-container{max-width:1780px;width:min(1780px,calc(100% - 2rem));padding-left:40px;padding-right:40px}}
@@ -135,7 +135,7 @@ const CHAPTERS = [
   {
     t: "One master resume",
     e: "resume",
-    p: "Terbey closes that gap. You keep one master resume. We rebuild it for each specific company and role, complete with a cover letter, a match score, and the keywords you're missing.",
+    p: "GotaOfferr closes that gap. You keep one master resume. We rebuild it for each specific company and role, complete with a cover letter, a match score, and the keywords you're missing.",
   },
   {
     t: "Same truth, new angle",
@@ -163,8 +163,8 @@ const GETS = [
   },
   {
     n: "02",
-    h: "11 job markets",
-    p: "Country-aware formatting for 11 job markets, so a resume for Dubai, Germany or the UK follows local conventions instead of one generic template.",
+    h: "Country-aware formats",
+    p: "The resume follows the market you are applying in: contact details in that country's order, its date style, its spelling, its currency and the personal details a local recruiter expects. So a CV for Dubai, Germany or the UK is not the same document with a new city name.",
     to: "/guides/dubai-resume-format",
     c: "See a market guide",
   },
@@ -243,9 +243,9 @@ function About() {
           Built for job seekers, fuelled by coffee 🐾 (Coco approved)
         </span>
         <span className="ab-mono ab-rise" style={{ ["--d" as string]: "0s" }}>
-          ( about terbey, the short story )
+          ( about gotaofferr, the short story )
         </span>
-        <h1 className="ab-h1" aria-label="About Terbey. Built for people who hate waiting for replies.">
+        <h1 className="ab-h1" aria-label="About GotaOfferr. Built for people who hate waiting for replies.">
           <span className="ab-rise" style={{ ["--d" as string]: ".06s" }}>
             Built for people who hate <mark>waiting</mark>
           </span>
@@ -254,7 +254,7 @@ function About() {
           </span>
         </h1>
         <p className="ab-sub ab-rise" style={{ ["--d" as string]: ".26s" }}>
-          Terbey was built for job seekers tired of waiting for replies that never come.
+          GotaOfferr was built for job seekers tired of waiting for replies that never come.
         </p>
       </section>
 
@@ -336,14 +336,14 @@ function About() {
             <div className="ab-row">
               <span className="lbl">By hand, about 1 hour each</span>
               <div className="ab-track">
-                <div className="ab-fill" style={{ width: `${(apps / 20) * 100}%`, background: "rgba(0,0,0,.5)" }} />
+                <div className="ab-fill" style={{ width: `${(apps / 20) * 100}%`, background: "rgba(246,241,214,.5)" }} />
               </div>
               <b>
                 {apps} {apps === 1 ? "hour" : "hours"}
               </b>
             </div>
             <div className="ab-row">
-              <span className="lbl">With Terbey</span>
+              <span className="lbl">With GotaOfferr</span>
               <div className="ab-track">
                 <div className="ab-fill" style={{ width: "9%", background: "var(--y)" }} />
               </div>
@@ -425,7 +425,7 @@ function About() {
 
       <div className="ab-end ab-rv">
         <p>
-          Terbey is a sole proprietorship business.
+          GotaOfferr is a sole proprietorship business operated by AB24 SOLUTIONS, Delhi, India.
         </p>
         <Link to="/tailor" className="ab-cta">
           Tailor my resume
@@ -434,4 +434,3 @@ function About() {
     </main>
   );
 }
-

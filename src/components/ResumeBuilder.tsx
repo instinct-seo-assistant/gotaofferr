@@ -3,6 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { ChevronDown, Download, Loader2, Plus, Save, Sparkles, Trash2, Wand2 } from "lucide-react";
 import { toast } from "@/lib/toast";
+import { savePdf } from "@/lib/save-pdf";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,6 +25,20 @@ import {
 } from "@/lib/resume-builder-schema";
 
 
+
+const PLACEHOLDERS: Record<string, { phone: string; city: string }> = {
+  IN: { phone: "+91 98xxx xxxxx", city: "Bengaluru, India" },
+  US: { phone: "+1 (555) 123-4567", city: "Austin, TX, USA" },
+  GB: { phone: "+44 7700 900123", city: "London, UK" },
+  CA: { phone: "+1 (416) 555-0198", city: "Toronto, ON, Canada" },
+  AU: { phone: "+61 4xx xxx xxx", city: "Sydney, NSW, Australia" },
+  AE: { phone: "+971 5x xxx xxxx", city: "Dubai, UAE" },
+  SG: { phone: "+65 8xxx xxxx", city: "Singapore" },
+  DE: { phone: "+49 15x xxxxxxx", city: "Berlin, Germany" },
+};
+
+const phonePlaceholder = (code?: string) => PLACEHOLDERS[(code ?? "").toUpperCase()]?.phone ?? "+1 (555) 123-4567";
+const cityPlaceholder = (code?: string) => PLACEHOLDERS[(code ?? "").toUpperCase()]?.city ?? "City, Country";
 
 export function ResumeBuilder() {
   const { session } = useSession();
@@ -162,7 +177,8 @@ export function ResumeBuilder() {
       }
       const { buildBuilderResumePdf } = await import("@/lib/resume-builder-pdf");
       const doc = await buildBuilderResumePdf(data, polished);
-      doc.save(`${(data.fullName || "resume").toLowerCase().replace(/[^a-z0-9]+/g, "-")}-resume.pdf`);
+      savePdf(doc, `${(data.fullName || "resume").toLowerCase().replace(/[^a-z0-9]+/g, "-")}-resume.pdf`);
+      toast.success("Resume PDF downloaded.");
     } catch {
       toast.error("Could not build the PDF. Please try again.");
     } finally {
@@ -197,10 +213,10 @@ export function ResumeBuilder() {
               <Input value={draft.email} onChange={(e) => set("email", e.target.value)} placeholder="you@email.com" />
             </Field>
             <Field label="Phone">
-              <Input value={draft.phone} onChange={(e) => set("phone", e.target.value)} placeholder="+91 98xxx xxxxx" />
+              <Input value={draft.phone} onChange={(e) => set("phone", e.target.value)} placeholder={phonePlaceholder(draft.country)} />
             </Field>
             <Field label="Location">
-              <Input value={draft.location} onChange={(e) => set("location", e.target.value)} placeholder="Bengaluru, India" />
+              <Input value={draft.location} onChange={(e) => set("location", e.target.value)} placeholder={cityPlaceholder(draft.country)} />
             </Field>
             <Field label="LinkedIn">
               <Input value={draft.linkedin} onChange={(e) => set("linkedin", e.target.value)} placeholder="linkedin.com/in/username" />

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { deleteBuilderSave, listBuilderSaves } from "@/lib/builder-saves.functions";
 import { toast } from "@/lib/toast";
+import { savePdf } from "@/lib/save-pdf";
 
 type Item = { id: string; label: string | null; result: any; created_at: string };
 
@@ -32,7 +33,8 @@ export function SavedBuilderResumes() {
     try {
       const { buildBuilderResumePdf } = await import("@/lib/resume-builder-pdf");
       const doc = await buildBuilderResumePdf(item.result.draft, item.result.polished ?? null);
-      doc.save(`${(item.result.draft?.fullName || "resume").toLowerCase().replace(/[^a-z0-9]+/g, "-")}-resume.pdf`);
+      savePdf(doc, `${(item.result.draft?.fullName || "resume").toLowerCase().replace(/[^a-z0-9]+/g, "-")}-resume.pdf`);
+      toast.success("Resume PDF downloaded.");
     } catch {
       toast.error("Could not build the PDF. Please try again.");
     } finally {

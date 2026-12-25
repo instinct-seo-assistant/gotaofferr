@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Download, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { toast } from "@/lib/toast";
+import { savePdf } from "@/lib/save-pdf";
 import type { ResumeExample } from "@/lib/resume-examples";
 
 type Props = {
@@ -31,7 +33,12 @@ export function ResumeExampleDownload({
     try {
       const { buildExampleResumePdf } = await import("@/lib/resume-pdf");
       const doc = await buildExampleResumePdf(example);
-      doc.save(`${example.slug}-resume-example.pdf`);
+      savePdf(doc, `${example.slug}-resume-example.pdf`);
+      toast.success("Example resume downloaded.");
+    } catch (error) {
+      // Never leave the button looking dead: say what happened.
+      console.error("example-pdf-failed", error);
+      toast.error("That download didn't work. Please try again in a moment.");
     } finally {
       setBusy(false);
     }

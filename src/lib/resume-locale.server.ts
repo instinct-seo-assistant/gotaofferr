@@ -293,6 +293,7 @@ export function coverLetterRules(country: string | null): string[] {
     (code ? LETTER_RULES[code] : undefined) ?? [
       'Greeting: "Dear Hiring Manager,". Three or four short paragraphs, 250-300 words, closing with "Sincerely," and the full name.',
       "Match the spelling, currency and date format used by the source resume and the job description.",
+      "Keep every number with its original unit and time period exactly as the source resume states it: 420 MQLs per quarter stays per quarter, never per month, per year or a different denominator. Never convert, annualise or restate a metric.",
       "Keep the tone professional and specific; leave out personal details (age, marital status, photo) unless the market clearly expects them.",
     ]
   );

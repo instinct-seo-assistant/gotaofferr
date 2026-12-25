@@ -31,6 +31,11 @@ const ADSENSE_CLIENT =
   (import.meta.env.PROD ? "ca-pub-9570238585409638" : undefined);
 
 function NotFoundComponent() {
+  // The 404 renders without a matched route, so it inherits the shell head and
+  // would otherwise ship an empty <title>. Set it here.
+  useEffect(() => {
+    document.title = "Page not found | GotaOfferr";
+  }, []);
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
@@ -124,13 +129,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { property: "og:site_name", content: "Terbey" },
+      { property: "og:site_name", content: "GotaOfferr" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:image", content: "https://terbey.com/og-image.png" },
+      { property: "og:image", content: "https://gotaofferr.com/og-image.png" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
-      { name: "twitter:image", content: "https://terbey.com/og-image.png" },
+      { name: "twitter:image", content: "https://gotaofferr.com/og-image.png" },
       ...(ADSENSE_CLIENT ? [{ name: "google-adsense-account", content: ADSENSE_CLIENT }] : []),
     ],
     links: [
@@ -206,23 +211,23 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "@graph": [
             {
               "@type": "Organization",
-              "@id": "https://terbey.com/#organization",
-              name: "Terbey",
-              url: "https://terbey.com",
+              "@id": "https://gotaofferr.com/#organization",
+              name: "GotaOfferr",
+              url: "https://gotaofferr.com",
               description:
-                "Terbey rewrites your resume and writes a matching cover letter for each job description, delivered as ATS-ready PDFs.",
+                "GotaOfferr rewrites your resume and writes a matching cover letter for each job description, delivered as ATS-ready PDFs.",
               logo: {
                 "@type": "ImageObject",
-                url: "https://terbey.com/brand/logo-symbol-square.png",
+                url: "https://gotaofferr.com/brand/logo-symbol-square.png",
               },
-              image: "https://terbey.com/brand/logo-symbol-square.png",
-              email: "contact@terbey.com",
+              image: "https://gotaofferr.com/brand/logo-symbol-square.png",
+              email: "contact@gotaofferr.com",
               contactPoint: [
                 {
                   "@type": "ContactPoint",
                   contactType: "customer support",
-                  email: "contact@terbey.com",
-                  url: "https://terbey.com/contact",
+                  email: "contact@gotaofferr.com",
+                  url: "https://gotaofferr.com/contact",
                   areaServed: "Worldwide",
                   availableLanguage: ["English"],
                 },
@@ -234,10 +239,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
             },
             {
               "@type": "WebSite",
-              "@id": "https://terbey.com/#website",
-              name: "Terbey",
-              url: "https://terbey.com",
-              publisher: { "@id": "https://terbey.com/#organization" },
+              "@id": "https://gotaofferr.com/#website",
+              name: "GotaOfferr",
+              url: "https://gotaofferr.com",
+              publisher: { "@id": "https://gotaofferr.com/#organization" },
             },
           ],
         }),
