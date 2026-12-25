@@ -20,6 +20,39 @@ function words(s: string): string[] {
     .filter((w) => w.length >= 4 && !STOP.has(w));
 }
 
+/** Time periods a number is tied to, so "420 per quarter" can never become "420 per month". */
+const PERIOD_WORDS: Record<string, string> = {
+  month: "month", months: "month", monthly: "month",
+  quarter: "quarter", quarters: "quarter", quarterly: "quarter",
+  year: "year", years: "year", yearly: "year", annually: "year", annual: "year", annum: "year",
+  week: "week", weeks: "week", weekly: "week",
+  day: "day", days: "day", daily: "day",
+};
+
+/** Map every number in a text to the period words that sit next to it. */
+function periodsFor(text: string): Map<string, Set<string>> {
+  const map = new Map<string, Set<string>>();
+  const re = /\d[\d,.]*/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(text))) {
+    const num = m[0].replace(/[,.]+$/, "");
+    const after = text.slice(m.index + m[0].length, m.index + m[0].length + 32).toLowerCase();
+    const before = text.slice(Math.max(0, m.index - 18), m.index).toLowerCase();
+    const found = new Set<string>();
+    for (const [word, period] of Object.entries(PERIOD_WORDS)) {
+      if (new RegExp(`\\b${word}\\b`).test(after)) found.add(period);
+    }
+    // "monthly 420 MQLs": the period can also sit just before the number.
+    const adverb = /(monthly|quarterly|yearly|annually|weekly|daily)\s*$/.exec(before);
+    if (adverb) {
+      const p = PERIOD_WORDS[adverb[1]];
+      if (p) found.add(p);
+    }
+    if (found.size) map.set(num, new Set([...(map.get(num) ?? []), ...found]));
+  }
+  return map;
+}
+
 function buildSource(source: string) {
   const text = norm(source);
   const stems = new Set(words(source).map(stem));
@@ -33,7 +66,7 @@ function buildSource(source: string) {
   const bulleted = rawLines.filter((l) => bulletRe.test(l));
   // Own duty lines: the source's bulleted lines when it has bullets, else its longer plain lines.
   const lines = (bulleted.length ? bulleted : rawLines).map((l) => l.replace(bulletRe, "").trim()).filter((l) => l.length > 24);
-  return { text, stems, numbers, raw: source.toLowerCase(), segments, lines };
+  return { text, stems, numbers, periods: periodsFor(source), raw: source.toLowerCase(), segments, lines };
 }
 type Src = ReturnType<typeof buildSource>;
 
@@ -52,6 +85,23 @@ function numbersOk(item: string, src: Src): boolean {
     .replace(/(?:approx\.?|approximately|≈|~)\s*[A-Za-z$€£₹]{0,4}\s*\d[\d,.]*\s*[kKmMlL]?(?:akh|illion|rore)?/gi, " ");
   const nums = (stripped.match(/\d[\d,.]*/g) ?? []).map((n) => n.replace(/[,.]+$/, ""));
   return nums.every((n) => src.numbers.has(n) || n.length <= 1);
+}
+
+/**
+ * The number may be real but its unit rewritten ("420 per quarter" -> "420 per
+ * month" doubles the claim). When the source ties a number to a period, the
+ * text must use the same period.
+ */
+function periodsOk(item: string, src: Src): boolean {
+  const mine = periodsFor(item);
+  if (!mine.size) return true;
+  for (const [num, periods] of mine) {
+    const sourcePeriods = src.periods.get(num);
+    if (!sourcePeriods || !sourcePeriods.size) continue;
+    const overlap = [...periods].some((p) => sourcePeriods.has(p));
+    if (!overlap) return false;
+  }
+  return true;
 }
 
 // Skill or tool name: every meaningful word must appear in the source.
@@ -253,7 +303,9 @@ export function guardLetter(letter: string, missingKeywords: string[] | undefine
   const src = buildSource(source);
   const jdOnly = jdOnlyTerms(missingKeywords, src);
   const paragraphs = letter.split(/\n{2,}/).map((para) => {
-    const sentences = para.split(/(?<=[.!?])\s+/).filter((sent) => !claimUnsupported(sent, src) && numbersOk(sent, src) && !contactInvented(sent, src));
+    const sentences = para
+      .split(/(?<=[.!?])\s+/)
+      .filter((sent) => !claimUnsupported(sent, src) && numbersOk(sent, src) && periodsOk(sent, src) && !contactInvented(sent, src));
     return dropJdOnlySentences(sentences.join(" "), jdOnly, true);
   });
   return paragraphs.filter((x) => x.trim()).join("\n\n");
