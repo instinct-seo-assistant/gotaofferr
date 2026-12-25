@@ -332,7 +332,15 @@ function AuthPage() {
               <span className="h-px flex-1 bg-border" />
             </div>
 
-            <Tabs defaultValue="signin">
+            <Tabs
+              defaultValue="signin"
+              onValueChange={() => {
+                // A Turnstile token belongs to the widget that minted it, so a tab
+                // switch drops it instead of carrying a stale token to the other form.
+                setCaptchaToken(null);
+                resetTurnstile();
+              }}
+            >
               <TabsList className="grid w-full grid-cols-2">
                 <TabsTrigger value="signin">Sign in</TabsTrigger>
                 <TabsTrigger value="signup">Create account</TabsTrigger>
@@ -460,6 +468,11 @@ function AuthPage() {
                       </p>
                     ) : null}
                     <TurnstileWidget onToken={setCaptchaToken} />
+                    {!captchaToken ? (
+                      <p className="text-xs text-muted-foreground">
+                        Loading the quick human check… the button unlocks as soon as it is ready.
+                      </p>
+                    ) : null}
                   </div>
 
                   <Button
@@ -520,7 +533,15 @@ function AuthPage() {
                       <p className="text-xs text-destructive">Passwords do not match.</p>
                     ) : null}
                   </div>
-                  <Button className="w-full" disabled={busy} type="submit">
+                  <div className="space-y-2">
+                    <TurnstileWidget onToken={setCaptchaToken} />
+                    {!captchaToken ? (
+                      <p className="text-xs text-muted-foreground">
+                        Loading the quick human check… the button unlocks as soon as it is ready.
+                      </p>
+                    ) : null}
+                  </div>
+                  <Button className="w-full" disabled={busy || !captchaToken} type="submit">
                     {busy ? <Loader2 className="size-4 animate-spin" /> : null} Create free account
                   </Button>
                 </form>

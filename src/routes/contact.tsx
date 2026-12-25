@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Mail, MessageSquare, Twitter } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "@/lib/toast";
 
 import { Button } from "@/components/ui/button";
@@ -116,6 +116,18 @@ const CT_CSS = `
 function Contact() {
   const [sending, setSending] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  // The Turnstile script normally lands in a few seconds. If it never does, say
+  // so instead of leaving the send button disabled with no explanation.
+  const [captchaSlow, setCaptchaSlow] = useState(false);
+
+  useEffect(() => {
+    if (captchaToken) {
+      setCaptchaSlow(false);
+      return;
+    }
+    const timer = setTimeout(() => setCaptchaSlow(true), 15000);
+    return () => clearTimeout(timer);
+  }, [captchaToken]);
 
   return (
     <main className="tlp bg-background">
@@ -182,7 +194,14 @@ function Contact() {
             <Textarea id="message" name="message" required rows={7} placeholder="How can we help?" />
           </div>
           <TurnstileWidget onToken={setCaptchaToken} />
-          <Button type="submit" disabled={sending}>
+          {!captchaToken ? (
+            <p className="text-xs text-muted-foreground">
+              {captchaSlow
+                ? "The human check did not load. Refresh the page and send your message again."
+                : "Loading the quick human check… the send button unlocks as soon as it is ready."}
+            </p>
+          ) : null}
+          <Button type="submit" disabled={sending || !captchaToken}>
             {sending ? "Sending…" : "Send message"}
           </Button>
         </form>
