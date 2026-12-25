@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-/** One-click unsubscribe from ProNet alert emails (signed link, same pattern as terbey's). */
+/** One-click unsubscribe from ProNet alert emails (signed link, same pattern as gotaofferr's). */
 export const Route = createFileRoute("/api/public/pronet/job-alert-unsub")({
   server: {
     handlers: {

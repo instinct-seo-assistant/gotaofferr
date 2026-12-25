@@ -28,7 +28,7 @@ export function TailorProgress({ stage }: { stage: TailorStage }) {
       </div>
       {stage !== "done" ? (
         <p className="mb-3 text-xs text-muted-foreground">
-          Busy times can take up to two minutes — keep this tab open.
+          Busy times can take two to three minutes — keep this tab open.
         </p>
       ) : null}
 

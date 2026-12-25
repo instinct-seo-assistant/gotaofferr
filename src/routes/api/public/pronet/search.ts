@@ -39,6 +39,14 @@ export const Route = createFileRoute("/api/public/pronet/search")({
           await pronetRecordUse("pronet:jobs:", id);
           return pronetJson(request, { jobs });
         } catch (error) {
+          // A bad payload is the caller's mistake, not a search failure: say so instead of
+          // the generic message, so an integration can see what it got wrong.
+          if (error instanceof z.ZodError) {
+            return pronetJson(request, {
+              error: "Invalid request. 'role' is required and 'deviceId' must be at least 6 characters.",
+              fields: error.issues.map((i) => ({ path: i.path.join("."), message: i.message })),
+            });
+          }
           const { safeErrorMessage } = await import("@/lib/safe-error.server");
           return pronetJson(request, { error: safeErrorMessage("pronet.search", error, "Job search failed. Please try again.") });
         }

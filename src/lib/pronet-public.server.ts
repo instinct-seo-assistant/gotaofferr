@@ -2,7 +2,7 @@
  * ProNet public bridge (approved live by the owner 2026-10-15, "Option one").
  *
  * ProNet (pronet-75o.pages.dev) is a static app with no login, so it reaches the
- * SAME terbey engines through these public endpoints instead of the signed-in
+ * SAME gotaofferr engines through these public endpoints instead of the signed-in
  * server functions. Rules that never bend:
  * - CORS is locked to the ProNet origin only.
  * - Usage limits: ProNet has its OWN generous counters (owner-approved
@@ -11,7 +11,7 @@
  *   24h, 5 job alerts per email per month. Counters live in the same
  *   anonymous_tailor_uses table but with "pronet:"-prefixed keys, so
  *   terbey.com's own one-shot anon counters stay untouched.
- * - No Turnstile here: the terbey sitekey only issues tokens on terbey
+ * - No Turnstile here: the gotaofferr sitekey only issues tokens on gotaofferr
  *   domains, so abuse control is the per-IP rate limit + per-device caps.
  */
 
@@ -63,7 +63,7 @@ export async function pronetIdentity(request: Request, deviceId: string): Promis
   return { ip, ipHash: hashValue(ip), deviceHash: hashValue(deviceId) };
 }
 
-/** Once-ever usage check against terbey's shared anon counters (same table + prefix style as terbey.com). */
+/** Once-ever usage check against gotaofferr's shared anon counters (same table + prefix style as terbey.com). */
 export async function pronetUsedEver(prefix: string, id: PronetIdentity): Promise<boolean> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data: byDevice } = await supabaseAdmin
@@ -80,7 +80,7 @@ export async function pronetUsedEver(prefix: string, id: PronetIdentity): Promis
   return Boolean(byIp && byIp.length > 0);
 }
 
-/** Once-per-calendar-month usage check (matches terbey's free-tier monthly allowances). */
+/** Once-per-calendar-month usage check (matches gotaofferr's free-tier monthly allowances). */
 export async function pronetUsedThisMonth(prefix: string, id: PronetIdentity): Promise<boolean> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const since = new Date();

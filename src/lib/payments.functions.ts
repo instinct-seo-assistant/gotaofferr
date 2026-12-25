@@ -30,9 +30,12 @@ type SubscriptionStatusResult =
       status: string | null;
       cancelAtPeriodEnd?: boolean;
       paymentFailing?: boolean;
+      /** True when the plan comes from a complimentary grant, not a payment. */
+      comped?: boolean;
       error?: never;
     }
   | {
+      comped?: never;
       error: string;
       active?: never;
       plan?: never;
@@ -305,6 +308,7 @@ export const getSubscriptionStatus = createServerFn({ method: 'POST' })
           status: 'active',
           cancelAtPeriodEnd: false,
           paymentFailing: false,
+          comped: true,
         };
       }
 

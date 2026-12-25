@@ -43,7 +43,7 @@ export const Route = createFileRoute("/api/public/pronet/job-alert")({
           }
 
           // ProNet-loose monthly limit (owner-approved 2026-10-15): 5 per email
-          // per month instead of terbey's free-tier 1, so testing never blocks.
+          // per month instead of gotaofferr's free-tier 1, so testing never blocks.
           const { ALERT_ATTEMPT_LIMIT } = await import("@/lib/plans");
           const since = new Date();
           since.setUTCDate(1);
@@ -60,7 +60,7 @@ export const Route = createFileRoute("/api/public/pronet/job-alert")({
             });
           }
 
-          // One running alert per email: a new one replaces the old (same as terbey's one-cycle rule).
+          // One running alert per email: a new one replaces the old (same as gotaofferr's one-cycle rule).
           await supabaseAdmin.from("pronet_job_alerts").update({ enabled: false }).eq("email", emailEnc).eq("enabled", true);
 
           const row = {
@@ -81,7 +81,7 @@ export const Route = createFileRoute("/api/public/pronet/job-alert")({
             return pronetJson(request, { error: "Could not save this alert. Please try again." }, 500);
           }
 
-          // Email 1 goes out right away; emails 2 and 3 follow every 3 days (same as terbey).
+          // Email 1 goes out right away; emails 2 and 3 follow every 3 days (same as gotaofferr).
           let firstEmailSent = false;
           try {
             const result = await sendDigestForPronetAlert({ ...body, id: saved.id as string, email: body.email.toLowerCase(), location: body.location ?? null, remote_only: body.remoteOnly ?? false, experience: body.experience ?? null, salary_range: body.salaryRange ?? null, extra_filters: body.extraFilters ?? null, local_hour: body.localHour, timezone: body.timezone, last_sent_at: null, emails_sent: 0, created_at: new Date().toISOString() } as any);

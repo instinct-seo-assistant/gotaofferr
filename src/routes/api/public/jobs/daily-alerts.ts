@@ -23,7 +23,7 @@ export const Route = createFileRoute("/api/public/jobs/daily-alerts")({
 
         try {
           const { runDueDigests } = await import("@/lib/job-alert-digest.server");
-          const terbey = await runDueDigests();
+          const digests = await runDueDigests();
           // ProNet anonymous alerts ride the same cron. A missing table (migration not
           // applied yet) must never break terbey's own alert run, so it is isolated.
           let pronet: unknown = { skipped: "not_ready" };
@@ -33,7 +33,7 @@ export const Route = createFileRoute("/api/public/jobs/daily-alerts")({
           } catch (e) {
             console.error("ProNet alert run failed (terbey run unaffected):", e);
           }
-          return Response.json({ terbey, pronet });
+          return Response.json({ terbey: digests, pronet });
         } catch (error) {
           console.error("Daily job alert run failed:", error);
           return new Response("Alert run failed", { status: 500 });

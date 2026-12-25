@@ -131,6 +131,7 @@ function Account() {
     paymentFailing,
     currentPeriodEnd,
     cancelAtPeriodEnd,
+    comped,
     loading: subLoading,
     refresh: refreshSubscription,
   } = useSubscription();
@@ -493,11 +494,11 @@ function Account() {
       </div>
 
       <Tabs defaultValue="overview" className="mt-10">
-        <TabsList className="flex w-full flex-wrap justify-start">
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="subscription">Subscription</TabsTrigger>
-          <TabsTrigger value="settings">Settings</TabsTrigger>
-          <TabsTrigger value="support">Support</TabsTrigger>
+        <TabsList className="flex w-full flex-nowrap justify-start overflow-x-auto">
+          <TabsTrigger value="overview" className="shrink-0">Overview</TabsTrigger>
+          <TabsTrigger value="subscription" className="shrink-0">Subscription</TabsTrigger>
+          <TabsTrigger value="settings" className="shrink-0">Settings</TabsTrigger>
+          <TabsTrigger value="support" className="shrink-0">Support</TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="mt-8 space-y-6">
@@ -516,14 +517,14 @@ function Account() {
                 { label: "Resume builder", value: m(usage?.builder ?? null), note: `this month · ${t(usage?.totals?.resumesBuilt)}` },
                 { label: "Job search", value: m(usage?.jobs ?? null), note: `this month · ${t(usage?.totals?.jobSearches)}` },
                 { label: "Job alert", value: m(usage?.alerts ?? null), note: `this month · ${t(usage?.totals?.jobAlerts)}` },
-                { label: "ATS checker", value: atsUse ? (atsUse.limit < 0 ? "Unlimited" : `${Math.min(atsUse.used, atsUse.limit)} / ${atsUse.limit}`) : "—", note: "this month · runs in your browser, only a count is kept" },
+                { label: "ATS checker", value: atsUse ? (atsUse.limit < 0 ? "Unlimited" : `${Math.min(atsUse.used, atsUse.limit)} / ${atsUse.limit}`) : "—", note: "this month · runs in your browser" },
                 { label: "AI interview", value: m(usage?.interview ?? null), note: `this month · ${t(usage?.totals?.interviews)}` },
               ];
               return cards.map((c) => (
                 <div key={c.label} className="rounded-xl border border-border bg-card px-3 py-2.5">
                   <p className="truncate text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">{c.label}</p>
                   <p className="mt-0.5 font-display text-xl font-bold leading-tight text-card-foreground">{c.value}</p>
-                  <p className="truncate text-[11px] text-muted-foreground">{c.note.replace(/ · $/, "")}</p>
+                  <p className="text-[11px] leading-snug text-muted-foreground">{c.note.replace(/ · $/, "")}</p>
                 </div>
               ));
             })()}
@@ -632,7 +633,7 @@ function Account() {
 
             <dl className="mt-6 grid gap-4 sm:grid-cols-2">
               <div>
-                <dt className="text-xs uppercase tracking-wider text-muted-foreground">Renews / ends</dt>
+                <dt className="text-xs uppercase tracking-wider text-muted-foreground">{comped ? "Ends" : "Renews / ends"}</dt>
                 <dd className="mt-1 text-sm text-card-foreground">{fmtDate(currentPeriodEnd)}</dd>
               </div>
               <div>
@@ -651,7 +652,7 @@ function Account() {
               </div>
             </dl>
 
-            {isSubscribed ? (
+            {isSubscribed && !comped ? (
               <div className="mt-6 rounded-xl border border-border/70 bg-muted/20 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
@@ -677,6 +678,16 @@ function Account() {
               </div>
             ) : null}
 
+            {isSubscribed && comped ? (
+              <div className="mt-6 rounded-xl border border-border/70 bg-muted/20 p-4">
+                <p className="text-sm font-semibold text-card-foreground">Complimentary plan</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  This plan is a gift grant, not a paid subscription. There is no card on file, nothing renews,
+                  and no invoice to download. Access runs until {fmtDate(currentPeriodEnd)}.
+                </p>
+              </div>
+            ) : null}
+
             <div className="mt-7 flex flex-wrap gap-3">
               {isSubscribed ? (
                 <Button asChild>
@@ -691,9 +702,11 @@ function Account() {
                 <Link to="/pricing">Compare plans</Link>
               </Button>
             </div>
-            <p className="mt-3 text-xs text-muted-foreground">
-              Billing opens in a new tab, where you can change payment method or download invoices.
-            </p>
+            {comped ? null : (
+              <p className="mt-3 text-xs text-muted-foreground">
+                Billing opens in a new tab, where you can change payment method or download invoices.
+              </p>
+            )}
           </div>
 
           <CancelSubscriptionDialog

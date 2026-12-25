@@ -1,13 +1,13 @@
 /**
  * ProNet anonymous job alerts (owner-approved 2026-10-15). ProNet has no
  * accounts, so alerts key on the email address itself. Everything else reuses
- * terbey's alert engine: same searchAlertListings source, same 3-emails-3-days
+ * gotaofferr's alert engine: same searchAlertListings source, same 3-emails-3-days
  * -apart cycle, same job-alert email template, same style of signed
  * unsubscribe links, same free-tier limit (1 alert per month).
  *
  * Storage: public.pronet_job_alerts + public.pronet_job_alert_sent (service
  * role only). Email + free-text criteria are encrypted at rest with the same
- * field-crypto helpers terbey uses for account alerts.
+ * field-crypto helpers gotaofferr uses for account alerts.
  */
 
 import { ALERT_TOTAL_EMAILS } from "@/lib/job-alert-digest.server";
@@ -67,7 +67,7 @@ async function hmac(id: string): Promise<string> {
 }
 
 export async function pronetAlertUnsubscribeUrl(alertId: string): Promise<string> {
-  return `https://terbey.com/api/public/pronet/job-alert-unsub?a=${alertId}&t=${await hmac(alertId)}`;
+  return `https://gotaofferr.com/api/public/pronet/job-alert-unsub?a=${alertId}&t=${await hmac(alertId)}`;
 }
 
 export async function verifyPronetAlertUnsubscribe(alertId: string, token: string): Promise<boolean> {
@@ -133,7 +133,7 @@ export async function sendDigestForPronetAlert(
     .update({
       last_sent_at: now.toISOString(),
       emails_sent: (alert.emails_sent ?? 0) + 1,
-      // Same lifecycle as terbey: after the third email the alert ends for good.
+      // Same lifecycle as gotaofferr: after the third email the alert ends for good.
       ...((alert.emails_sent ?? 0) + 1 >= ALERT_TOTAL_EMAILS ? { enabled: false } : {}),
     })
     .eq("id", alert.id);

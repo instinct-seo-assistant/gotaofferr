@@ -16,6 +16,7 @@ export function useSubscription() {
     status: string | null;
     cancelAtPeriodEnd: boolean;
     paymentFailing: boolean;
+    comped: boolean;
     loading: boolean;
     error: string | null;
   }>({
@@ -26,6 +27,7 @@ export function useSubscription() {
     status: null,
     cancelAtPeriodEnd: false,
     paymentFailing: false,
+    comped: false,
     loading: true,
     error: null,
   });
@@ -59,6 +61,7 @@ export function useSubscription() {
           status: res.status ?? null,
           cancelAtPeriodEnd: Boolean(res.cancelAtPeriodEnd),
           paymentFailing: Boolean(res.paymentFailing),
+          comped: Boolean(res.comped),
         }));
       }
     } catch (err) {

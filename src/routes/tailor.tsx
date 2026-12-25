@@ -178,7 +178,7 @@ function TailorPage() {
       <style>{TL_CSS}</style>
       <section className="tl-hero">
         <span className="tl-sticker" aria-hidden>Coco approved 🐾 (our kitten)</span>
-        <span className="tl-mono tl-rise" style={{ ["--d" as string]: "0s" }}>( resume tailor, ~1-2 minutes, no fake skills )</span>
+        <span className="tl-mono tl-rise" style={{ ["--d" as string]: "0s" }}>( resume tailor, ~2-3 minutes, no fake skills )</span>
         <h1 className="tl-h1" aria-label="Tailored paperwork so good, even you would hire yourself.">
           <span className="tl-rise" style={{ ["--d" as string]: ".06s" }}><mark>Tailored</mark> paperwork so good,</span>
           <span className="tl-rise" style={{ ["--d" as string]: ".16s" }}>even YOU would <em className="tl-cur">hire yourself.</em></span>

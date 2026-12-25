@@ -114,7 +114,14 @@ function plain(c: { id: string; label: string; hint: string | null }): [string, 
     case "bullets": return h.includes("Shorten") ? ["Long bullets", "Keep each bullet to 1 or 2 lines."] : ["Bullet points", "Write each job as 3 to 5 short bullets."];
     case "numbers": return ["Numbers", "Add real numbers where true: %, money, team size."];
     case "verbs": if (h.includes("weak phrases")) return ["Weak phrases", "Say what you did and what changed, not 'responsible for' or 'worked on'."]; return ["How bullets start", "Start bullets with Led, Built, Grew and similar."];
-    case "length": return /very short|a bit short/.test(h) ? ["Length", "A little short. Add more about your roles and results."] : ["Length", "Too long. Keep the most useful 1 to 2 pages."];
+    // The hint comes from the length score, so read the same three cases it writes:
+    // short side (<150 words), getting long (>1000), too long (>1200). Anything else
+    // is a good one-to-two page resume and must not be called "too long".
+    case "length":
+      if (/very short|short side|a bit short/i.test(h)) return ["Length", "A little short. Add more about your roles and results."];
+      if (/getting long/i.test(h)) return ["Length", "Getting long. Trim older or less relevant details."];
+      if (/\blong\b/i.test(h)) return ["Length", "Too long. Keep the most useful 1 to 2 pages."];
+      return ["Length", "Good length for one or two pages."];
     case "format": return ["Layout", "Use one plain column. No tables, icons or pictures."];
     case "dates": return ["Job dates", "Add start and end dates, like Jan 2022 - Present."];
     default: return [c.label, h];
