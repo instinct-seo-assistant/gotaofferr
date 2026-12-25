@@ -63,10 +63,17 @@ export function isQuotaError(error: unknown): boolean {
   const text = (e instanceof Error ? e.message : String(e ?? "")).toLowerCase();
   return (
     status === 429 ||
+    // Provider account out of credit (Cerebras answers 402 payment_required once the
+    // trial ends): treat it like a quota error so the chain falls through to Gemini
+    // instead of failing the whole request.
+    status === 402 ||
     // Overloaded or retired model: the next model in the chain should answer instead of failing the run.
     status === 503 ||
     status === 404 ||
     text.includes("429") ||
+    text.includes("402") ||
+    text.includes("payment_required") ||
+    text.includes("payment required") ||
     text.includes("503") ||
     text.includes("high demand") ||
     text.includes("overloaded") ||
