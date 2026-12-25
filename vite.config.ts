@@ -20,7 +20,22 @@ export default defineConfig({
     server: { entry: "server" },
   },
   // Workers AI binding for the interview voice (preview test). Plan not yet verified, so the app enforces its own hard daily cap (490).
-  nitro: { cloudflare: { wrangler: { ai: { binding: "AI" } } } },
+  //
+  // vars: the two public Supabase values the worker needs at runtime. They are not secrets
+  // (both ship inside the browser bundle already), and putting them here means a git deploy
+  // can no longer drop them the way dashboard-only variables did on 2026-12-25, which took
+  // out comped plans, data export and profile-name decryption until they were restored.
+  nitro: {
+    cloudflare: {
+      wrangler: {
+        ai: { binding: "AI" },
+        vars: {
+          SUPABASE_URL: "https://ldoscymmtwhctaokkiaz.supabase.co",
+          SUPABASE_PUBLISHABLE_KEY: "sb_publishable_OUm0Fb2QF6CvvQR7au7xPg_HPMBvOed",
+        },
+      },
+    },
+  },
   vite: {
     plugins: [],
     resolve: {
