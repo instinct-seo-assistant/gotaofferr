@@ -189,8 +189,9 @@ export function CancelSubscriptionDialog({ open, onOpenChange, accessUntil, onCa
 
             <p className="rounded-xl border border-border/60 bg-muted/30 p-3 text-xs text-muted-foreground">
               If you cancel, auto-renewal stops but you keep full access until{" "}
-              <span className="font-semibold text-foreground">{accessUntil}</span>. You can turn
-              renewal back on any time before then — nothing is lost.
+              <span className="font-semibold text-foreground">{accessUntil}</span>. Renewal cannot be
+              switched back on once it is cancelled — after that day you start a plan again from the
+              pricing page, and everything you saved stays where it is.
             </p>
 
             <DialogFooter className="flex-col gap-2 sm:flex-row sm:justify-between">
