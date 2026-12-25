@@ -116,6 +116,7 @@ const CT_CSS = `
 function Contact() {
   const [sending, setSending] = useState(false);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [sentTo, setSentTo] = useState<string | null>(null);
 
   return (
     <main className="tlp bg-background">
@@ -134,6 +135,25 @@ function Contact() {
       </section>
 
       <div className="tl tl-ct">
+        {sentTo ? (
+          <div className="rounded-2xl border border-primary/40 bg-card p-6" role="status">
+            <h2 className="font-display text-xl font-semibold text-card-foreground">
+              Message sent. We have it.
+            </h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Thanks — a real person reads every message and replies within 1–2 business days. We
+              sent a copy to {sentTo}.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <Button type="button" variant="outline" onClick={() => setSentTo(null)}>
+                Send another message
+              </Button>
+              <Button type="button" asChild>
+                <a href="mailto:contact@gotaofferr.com">Email us directly</a>
+              </Button>
+            </div>
+          </div>
+        ) : (
         <form
           className="space-y-5"
           onSubmit={async (e) => {
@@ -150,6 +170,7 @@ function Contact() {
                   turnstileToken: captchaToken ?? undefined,
                 },
               });
+              setSentTo(String(fd.get("email") ?? ""));
               form.reset();
               toast.success("Thanks — we'll get back to you shortly.");
             } catch (err) {
@@ -182,10 +203,11 @@ function Contact() {
             <Textarea id="message" name="message" required rows={7} placeholder="How can we help?" />
           </div>
           <TurnstileWidget onToken={setCaptchaToken} />
-          <Button type="submit" disabled={sending}>
+          <Button type="submit" disabled={sending || !captchaToken}>
             {sending ? "Sending…" : "Send message"}
           </Button>
         </form>
+        )}
 
         <aside className="space-y-5 rounded-xl border border-border bg-card p-6">
           <div className="flex gap-3">

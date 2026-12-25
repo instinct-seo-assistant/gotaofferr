@@ -84,7 +84,7 @@ function HowItWorks() {
             missing requirements as keyword gaps instead of inventing experience.
           </li>
           <li>
-            Applying abroad? Tailoring follows the resume conventions of 25 country formats. See our
+            Applying abroad? Tailoring follows that country's resume conventions. See our
             guides for{" "}
             <a className="underline" href="/guides/dubai-resume-format">
               Dubai

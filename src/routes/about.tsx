@@ -163,8 +163,8 @@ const GETS = [
   },
   {
     n: "02",
-    h: "25 country formats",
-    p: "Country-aware formatting for 25 country formats, so a resume for Dubai, Germany or the UK follows local conventions instead of one generic template.",
+    h: "Country-aware formats",
+    p: "The resume follows the market you are applying in: contact details in that country's order, its date style, its spelling, its currency and the personal details a local recruiter expects. So a CV for Dubai, Germany or the UK is not the same document with a new city name.",
     to: "/guides/dubai-resume-format",
     c: "See a market guide",
   },

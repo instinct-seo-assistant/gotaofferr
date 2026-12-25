@@ -226,7 +226,7 @@ function TailorPage() {
           <li><b aria-hidden>🎯</b>A match score, the missing keywords and tips to improve your fit for the job.</li>
         </ul>
         <p className="tl-more">
-          Applying in another country? Tailoring follows the resume conventions of 25 country formats.
+          Applying in another country? Tailoring follows that country's resume conventions.
           Read the <a href="/guides/dubai-resume-format">Dubai</a>, <a href="/guides/india-resume-format">India</a> or{" "}
           <a href="/guides/uk-resume-format">UK</a> resume format guides. No resume yet? Start with the{" "}
           <a href="/resume-builder">resume builder</a>, or <a href="/jobs">find jobs</a> first. See{" "}

@@ -19,6 +19,17 @@ import { useEffect, useState } from "react";
 import { toast } from "@/lib/toast";
 
 import { CancelSubscriptionDialog } from "@/components/CancelSubscriptionDialog";
+import { TurnstileWidget, resetTurnstile } from "@/components/TurnstileWidget";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -40,8 +51,8 @@ import { useSubscription } from "@/hooks/useSubscription";
 import { useTheme, type ThemePreference } from "@/hooks/useTheme";
 import { supabase } from "@/integrations/supabase/client";
 import { passwordProblem } from "@/lib/password";
+import { savePdf } from "@/lib/save-pdf";
 import {
-  changePassword,
   deleteMyAccount,
   exportMyData,
   getAccountOverview,
@@ -151,8 +162,13 @@ function Account() {
   const runDeleteAccount = useServerFn(deleteMyAccount);
   const [exporting, setExporting] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [exportNote, setExportNote] = useState<{ ok: boolean; text: string } | null>(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteNote, setDeleteNote] = useState<string | null>(null);
+  // Supabase captcha protection needs a fresh Turnstile token on every call that
+  // touches the password, including the server-side re-check of the old one.
+  const [pwCaptcha, setPwCaptcha] = useState<string | null>(null);
 
-  const runChangePassword = useServerFn(changePassword);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -168,13 +184,25 @@ function Account() {
     e.preventDefault();
     if (!user?.email) return;
     if (!currentPassword) return toast.error("Enter your current password.");
+    if (!pwCaptcha) return toast.error("Tick the verification box first, then press Continue.");
     setVerifyingCurrent(true);
     const { error } = await supabase.auth.signInWithPassword({
       email: user.email,
       password: currentPassword,
+      options: { captchaToken: pwCaptcha },
     });
     setVerifyingCurrent(false);
-    if (error) return toast.error("That password isn't right. Try again or use a code instead.");
+    // Tokens are single-use: clear and re-issue for the next call.
+    setPwCaptcha(null);
+    resetTurnstile();
+    if (error) {
+      const reason = `${error.message ?? ""} ${(error as { code?: string }).code ?? ""}`;
+      if (/captcha/i.test(reason)) {
+        return toast.error("The verification box didn't pass. Tick it again and retry — your password was not checked.");
+      }
+      if (/rate|too many/i.test(reason)) return toast.error("Too many attempts. Wait a minute and try again.");
+      return toast.error("That password isn't right. Try again or use a code instead.");
+    }
     setPwStep("new");
   }
 
@@ -195,11 +223,17 @@ function Account() {
 
     setChangingPassword(true);
     try {
-      await runChangePassword({ data: { currentPassword, newPassword } });
+      // The current password was already confirmed with a captcha token in step 1,
+      // so this is the same authenticated update the email-code path uses.
+      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      if (error) throw new Error(error.message || "Could not update your password.");
+      await signOutOtherSessions().catch(() => undefined);
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
-      toast.success("Password updated.");
+      setPwStep("current");
+      setPwOpen(false);
+      toast.success("Password updated. Other devices are signed out.");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not update your password.");
     } finally {
@@ -272,10 +306,16 @@ function Account() {
       const a = document.createElement("a");
       a.href = url;
       a.download = "gotaofferr-my-data.json";
+      a.style.display = "none";
+      document.body.appendChild(a);
       a.click();
-      URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+      // Revoking straight after the click cancels the download in some browsers.
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      setExportNote({ ok: true, text: "Your data export has been downloaded as gotaofferr-my-data.json." });
       toast.success("Your data export has been downloaded.");
     } catch {
+      setExportNote({ ok: false, text: "Could not build your export right now. Please try again in a minute." });
       toast.error("Could not build your export right now. Please try again.");
     } finally {
       setExporting(false);
@@ -283,14 +323,14 @@ function Account() {
   }
 
   /** Right to Erasure: deletes all stored data and the login itself. */
-  async function onDeleteAccount() {
-    if (
-      !window.confirm(
-        "Delete your account permanently? This erases your profile, saved rewrites, job alerts and billing records. This cannot be undone.",
-      )
-    )
-      return;
+  function onDeleteAccount() {
+    setDeleteNote(null);
+    setDeleteOpen(true);
+  }
+
+  async function confirmDeleteAccount() {
     setDeleting(true);
+    setDeleteNote(null);
     try {
       await runDeleteAccount(undefined as never);
       await queryClient.cancelQueries();
@@ -299,6 +339,7 @@ function Account() {
       toast.success("Your account and data have been deleted.");
       navigate({ to: "/", replace: true });
     } catch {
+      setDeleteNote("Could not delete your account. Email contact@gotaofferr.com and we'll do it.");
       toast.error("Could not delete your account. Email contact@gotaofferr.com and we'll do it.");
     } finally {
       setDeleting(false);
@@ -321,7 +362,8 @@ function Account() {
           ? await buildResumePdf(run.result)
           : await buildCoverLetterPdf(run.result, run.company ?? undefined, run.role ?? undefined);
       const base = `${slug(run.result?.name || "resume")}-${slug(run.company || run.role || "tailored")}`;
-      doc.save(`${base}-${kind === "resume" ? "resume" : "cover-letter"}.pdf`);
+      savePdf(doc, `${base}-${kind === "resume" ? "resume" : "cover-letter"}.pdf`);
+      toast.success("PDF downloaded.");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not build the PDF");
     } finally {
@@ -466,14 +508,15 @@ function Account() {
 
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
             {(() => {
-              const m = (l: Lim) => (l ? `${Math.min(l.used, l.limit)} / ${l.limit}` : "…");
+              // A dash reads as "not loaded yet"; an ellipsis looked like a broken value.
+              const m = (l: Lim) => (l ? `${Math.min(l.used, l.limit)} / ${l.limit}` : "—");
               const t = (n: number | null | undefined) => (typeof n === "number" ? `${n} total` : "");
               const cards: Array<{ label: string; value: string; note: string }> = [
-                { label: "Tailor resume", value: overview ? `${overview.runsThisMonth ?? 0} / ${monthlyLimit}` : "…", note: `this month · ${overview?.runsTotal ?? 0} total` },
+                { label: "Tailor resume", value: overview ? `${overview.runsThisMonth ?? 0} / ${monthlyLimit}` : "—", note: `this month · ${overview?.runsTotal ?? 0} total` },
                 { label: "Resume builder", value: m(usage?.builder ?? null), note: `this month · ${t(usage?.totals?.resumesBuilt)}` },
                 { label: "Job search", value: m(usage?.jobs ?? null), note: `this month · ${t(usage?.totals?.jobSearches)}` },
                 { label: "Job alert", value: m(usage?.alerts ?? null), note: `this month · ${t(usage?.totals?.jobAlerts)}` },
-                { label: "ATS checker", value: atsUse ? (atsUse.limit < 0 ? "Unlimited" : `${Math.min(atsUse.used, atsUse.limit)} / ${atsUse.limit}`) : "…", note: "this month · runs in your browser, only a count is kept" },
+                { label: "ATS checker", value: atsUse ? (atsUse.limit < 0 ? "Unlimited" : `${Math.min(atsUse.used, atsUse.limit)} / ${atsUse.limit}`) : "—", note: "this month · runs in your browser, only a count is kept" },
                 { label: "AI interview", value: m(usage?.interview ?? null), note: `this month · ${t(usage?.totals?.interviews)}` },
               ];
               return cards.map((c) => (
@@ -756,7 +799,8 @@ function Account() {
                       onChange={(e) => setCurrentPassword(e.target.value)}
                     />
                   </div>
-                  <Button type="submit" className="w-full" disabled={verifyingCurrent}>
+                  <TurnstileWidget onToken={setPwCaptcha} className="flex justify-center" />
+                  <Button type="submit" className="w-full" disabled={verifyingCurrent || !pwCaptcha}>
                     {verifyingCurrent ? <Loader2 className="size-4 animate-spin" /> : null}
                     Continue
                   </Button>
@@ -946,6 +990,19 @@ function Account() {
                 Delete my account
               </Button>
             </div>
+            {exportNote ? (
+              <p
+                role="status"
+                className={`mt-3 text-sm ${exportNote.ok ? "text-primary" : "text-destructive"}`}
+              >
+                {exportNote.text}
+              </p>
+            ) : null}
+            {deleteNote ? (
+              <p role="alert" className="mt-3 text-sm text-destructive">
+                {deleteNote}
+              </p>
+            ) : null}
           </div>
 
           <div className="rounded-2xl border border-border bg-card p-6">
@@ -1005,6 +1062,31 @@ function Account() {
           </div>
         </TabsContent>
       </Tabs>
+
+      <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete your account permanently?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This erases your profile, saved rewrites, job alerts and billing records, and cannot be
+              undone. Your login is removed too.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Keep my account</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => {
+                e.preventDefault();
+                void confirmDeleteAccount();
+              }}
+              disabled={deleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {deleting ? "Deleting…" : "Yes, delete everything"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </main>
   );
 }

@@ -8,6 +8,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { getAtsUsage, recordAtsCheck } from "@/lib/ats-usage.functions";
 import { looksLikeResume, robotView, stuffedWords } from "@/lib/ats-robot";
 import { hardGap, regionNotes, type HardGap, type RegionNote } from "@/lib/ats-region";
+import { savePdf } from "@/lib/save-pdf";
 
 export const Route = createFileRoute("/ats-checker")({
   head: () => ({
@@ -258,7 +259,7 @@ async function makePdf(s: Sample, title: string, sample: boolean) {
   y += 10; need(30);
   d.setFont("helvetica", "italic"); d.setFontSize(9); d.setTextColor(90, 90, 90);
   d.text("A guide, not an official score. We never add skills or jobs for you.", M, y);
-  d.save(sample ? "gotaofferr-ats-sample-report.pdf" : "gotaofferr-ats-report.pdf");
+  savePdf(d, sample ? "gotaofferr-ats-sample-report.pdf" : "gotaofferr-ats-report.pdf");
 }
 
 function AtsDesignPreview() {
@@ -309,7 +310,7 @@ function AtsDesignPreview() {
   const recordFn = useServerFn(recordAtsCheck);
   const [capped, setCapped] = useState(0);
   // Bumped after a guest check so the "free check" pill re-renders from storage.
-  const [, setGuestTick] = useState(0);
+  const [guestTick, setGuestTick] = useState(0);
   const [quota, setQuota] = useState<{ used: number; limit: number } | null>(null);
   useEffect(() => {
     if (!user) { setQuota(null); return; }
@@ -470,7 +471,7 @@ function AtsDesignPreview() {
         </div>
         <div ref={stageRef} className="ak-stage">
         <div data-ak data-ph-no-capture="true" className="ak-rv ak-panel ph-no-capture">
-          <span className="ak-pill" aria-live="polite">{!user ? (guestLeft() > 0 ? "1 free check" : "Free check used") : quota ? (quota.limit < 0 ? "Checks left: Unlimited" : `${Math.max(0, quota.limit - quota.used)} of ${quota.limit} left this month`) : "Checks left: ..."}</span>
+          <span key={`ak-pill-${guestTick}`} className="ak-pill" aria-live="polite">{!user ? (guestLeft() > 0 ? `${guestLeft()} free check left` : "Free check used — sign in for more") : quota ? (quota.limit < 0 ? "Checks left: Unlimited" : `${Math.max(0, quota.limit - quota.used)} of ${quota.limit} left this month`) : "Checks left: ..."}</span>
           <label
             className={`ak-drop ${over ? "over" : ""} ${phase === "scan" ? "scan" : ""}`}
             onDragOver={(e) => { e.preventDefault(); setOver(true); }}
