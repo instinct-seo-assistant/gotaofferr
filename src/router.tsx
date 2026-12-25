@@ -1,6 +1,18 @@
 import { QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
+import { EXPECTED_SUPABASE_PROJECT_REF, projectRefFromUrl } from "./lib/supabase-guard";
+
+// The client bundle carries its own Supabase URL; if it was built against another
+// project, say so in the console instead of quietly showing someone else's data.
+if (typeof window !== "undefined") {
+  const built = projectRefFromUrl(import.meta.env.VITE_SUPABASE_URL);
+  if (built !== EXPECTED_SUPABASE_PROJECT_REF) {
+    console.error(
+      `[supabase] this build talks to project "${built ?? "unknown"}", expected "${EXPECTED_SUPABASE_PROJECT_REF}"`,
+    );
+  }
+}
 
 /**
  * Reads the per-request CSP nonce placed on globalThis by the server

@@ -13,6 +13,21 @@ import { loadEnv } from "vite";
 const serverEnv = loadEnv(process.env.NODE_ENV || "development", process.cwd(), "");
 Object.assign(process.env, serverEnv);
 
+// Build-time guard: the browser bundle bakes in VITE_SUPABASE_URL. If it points at
+// another Supabase project, say so loudly here instead of shipping a build that
+// quietly reads the wrong database.
+{
+  const expected = "ldoscymmtwhctaokkiaz";
+  const url = process.env["VITE_SUPABASE_URL"] ?? "";
+  const m = /^https?:\/\/([a-z0-9]{16,32})\.supabase\.(co|in)\b/i.exec(url);
+  const ref = m ? m[1].toLowerCase() : null;
+  if (ref !== expected) {
+    console.warn(
+      `[supabase-guard] VITE_SUPABASE_URL points at "${ref ?? "unknown"}", expected "${expected}". The server will refuse to boot.`,
+    );
+  }
+}
+
 export default defineConfig({
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).

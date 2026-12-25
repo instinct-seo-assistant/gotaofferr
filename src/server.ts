@@ -1,4 +1,9 @@
+import { assertSupabaseProject } from "./lib/supabase-guard.server";
+
 import "./lib/error-capture";
+
+// Refuse to serve a build that points at the wrong Supabase project.
+assertSupabaseProject();
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
