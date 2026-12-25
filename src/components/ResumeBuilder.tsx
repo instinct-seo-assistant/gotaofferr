@@ -3,6 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { ChevronDown, Download, Loader2, Plus, Save, Sparkles, Trash2, Wand2 } from "lucide-react";
 import { toast } from "@/lib/toast";
+import { savePdf } from "@/lib/save-pdf";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -176,7 +177,8 @@ export function ResumeBuilder() {
       }
       const { buildBuilderResumePdf } = await import("@/lib/resume-builder-pdf");
       const doc = await buildBuilderResumePdf(data, polished);
-      doc.save(`${(data.fullName || "resume").toLowerCase().replace(/[^a-z0-9]+/g, "-")}-resume.pdf`);
+      savePdf(doc, `${(data.fullName || "resume").toLowerCase().replace(/[^a-z0-9]+/g, "-")}-resume.pdf`);
+      toast.success("Resume PDF downloaded.");
     } catch {
       toast.error("Could not build the PDF. Please try again.");
     } finally {
