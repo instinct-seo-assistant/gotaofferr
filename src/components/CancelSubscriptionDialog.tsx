@@ -74,23 +74,6 @@ export function CancelSubscriptionDialog({ open, onOpenChange, accessUntil, onCa
     }
   }
 
-  async function restartPlan() {
-    setSubmitting(true);
-    try {
-      const res = await stopRenew({
-        data: { environment: getStripeEnvironment(), autoRenew: true },
-      });
-      if ("error" in res && res.error) throw new Error(res.error);
-      onCancelled();
-      toast.success("Welcome back — your plan will renew as usual.");
-      close();
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not restart your plan");
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
   const valueProps = [
     {
       icon: Sparkles,
@@ -252,13 +235,15 @@ export function CancelSubscriptionDialog({ open, onOpenChange, accessUntil, onCa
               be charged again. Thank you for trusting us with your job search &#128153;.
             </p>
             <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
-              We hope the next interview is the one &#127775;. The door stays open — turn renewal
-              back on any time and everything picks up right where you left it.
+              We hope the next interview is the one &#127775;. The door stays open — start a plan
+              again from the pricing page whenever you are ready, and everything you saved is right
+              where you left it.
             </p>
             <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
-              <Button onClick={restartPlan} disabled={submitting}>
-                {submitting ? <Loader2 className="size-4 animate-spin" /> : null}
-                Restart my plan
+              <Button asChild>
+                <Link to="/pricing" onClick={close}>
+                  Start a plan again
+                </Link>
               </Button>
               <Button variant="outline" asChild>
                 <Link to="/tailor" onClick={close}>
