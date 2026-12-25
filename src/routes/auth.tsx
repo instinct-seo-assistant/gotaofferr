@@ -108,6 +108,12 @@ function AuthPage() {
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) navigate({ to: next, replace: true });
     });
+    // With the PKCE flow the code is exchanged after mount, so the session can
+    // arrive a moment later than the first getSession() call.
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session) navigate({ to: next, replace: true });
+    });
+    return () => sub.subscription.unsubscribe();
   }, [navigate, next]);
 
   /** Sends the confirmation link again, for the case where the first one never arrived. */
@@ -120,7 +126,7 @@ function AuthPage() {
     const { error } = await supabase.auth.resend({
       type: "signup",
       email: address,
-      options: { emailRedirectTo: `${window.location.origin}${next}` },
+      options: { emailRedirectTo: `${window.location.origin}${next}`, captchaToken: captchaToken ?? undefined },
     });
     setResendBusy(false);
     if (error) {
@@ -136,13 +142,14 @@ function AuthPage() {
 
   async function signIn(e: React.FormEvent) {
     e.preventDefault();
-    if (needsCaptcha && !captchaToken) {
-      return toast.error("Please complete the human check below, then try again.");
+    if (!captchaToken) {
+      return toast.error("Please complete the quick human check below, then try again.");
     }
     setBusy(true);
     const { error } = await supabase.auth.signInWithPassword({
       email: email.trim().slice(0, 254),
       password,
+      options: { captchaToken },
     });
     setBusy(false);
     if (error) {
@@ -167,10 +174,24 @@ function AuthPage() {
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(address)) {
       return toast.error("Enter your email address first, then tap “Forgot password?”.");
     }
+    if (!captchaToken) {
+      return toast.error("Please complete the quick human check below, then try again.");
+    }
     setBusy(true);
-    await supabase.auth.resetPasswordForEmail(address, {
+    const { error } = await supabase.auth.resetPasswordForEmail(address, {
       redirectTo: `${window.location.origin}/reset-password`,
+      captchaToken,
     });
+    if (error) {
+      setBusy(false);
+      return toast.error(
+        /rate|too many|seconds/i.test(error.message)
+          ? "One was just sent. Wait a minute before asking for another."
+          : "Couldn't send that reset code just now. Please try again in a minute.",
+      );
+    }
+    setCaptchaToken(null);
+    resetTurnstile();
     setBusy(false);
     setResetEmail(address);
     setResetStage("code");
@@ -218,6 +239,9 @@ function AuthPage() {
     if (problem) return toast.error(problem);
     if (password !== confirmPassword) return toast.error("Passwords do not match. Please re-enter them.");
 
+    if (!captchaToken) {
+      return toast.error("Please complete the quick human check below, then try again.");
+    }
     setBusy(true);
     const { data, error } = await supabase.auth.signUp({
       email: email.trim().slice(0, 254),
@@ -225,6 +249,7 @@ function AuthPage() {
       options: {
         emailRedirectTo: `${window.location.origin}${next}`,
         data: { full_name: name },
+        captchaToken,
       },
     });
     setBusy(false);
@@ -428,18 +453,18 @@ function AuthPage() {
                     </div>
                   ) : null}
 
-                  {needsCaptcha ? (
-                    <div className="space-y-2">
+                  <div className="space-y-2">
+                    {needsCaptcha ? (
                       <p className="text-xs text-muted-foreground">
                         Too many failed attempts. Complete the quick human check to continue.
                       </p>
-                      <TurnstileWidget onToken={setCaptchaToken} />
-                    </div>
-                  ) : null}
+                    ) : null}
+                    <TurnstileWidget onToken={setCaptchaToken} />
+                  </div>
 
                   <Button
                     className="w-full"
-                    disabled={busy || (needsCaptcha && !captchaToken)}
+                    disabled={busy || !captchaToken}
                     type="submit"
                   >
                     {busy ? <Loader2 className="size-4 animate-spin" /> : null} Sign in

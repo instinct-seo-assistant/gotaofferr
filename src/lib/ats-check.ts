@@ -139,8 +139,11 @@ export function checkAts(resumeText: string, jobDescription?: string): AtsResult
   // 6. Length (10)
   let lenPts = 10;
   let lenHint: string | null = null;
-  if (wc < 150) { lenPts = 2; lenHint = "The resume is very short. Add more detail on roles and results."; }
-  else if (wc < 300) { lenPts = 6; lenHint = "The resume is a bit short. Aim for 300 to 900 words."; }
+  // A real one-page resume is often 150-250 words, so a short page should only
+  // cost a point or two; the old 2/10 floor punished normal resumes.
+  if (wc < 100) { lenPts = 4; lenHint = "The resume is very short. Add a line or two on results for each role."; }
+  else if (wc < 180) { lenPts = 7; lenHint = "The resume is on the short side. One more bullet per role would strengthen it."; }
+  else if (wc < 300) { lenPts = 9; lenHint = "Good length for one page. Add a metric to any bullet that lacks one."; }
   else if (wc > 1100) { lenPts = 0; lenHint = "The resume is long. Trim it to the most relevant 900 words or less."; }
   else if (wc > 900) { lenPts = 4; lenHint = "The resume is slightly long. Trim older or less relevant details."; }
   add("length", "Sensible length", 10, lenPts, lenHint);

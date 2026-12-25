@@ -308,6 +308,8 @@ function AtsDesignPreview() {
   const usageFn = useServerFn(getAtsUsage);
   const recordFn = useServerFn(recordAtsCheck);
   const [capped, setCapped] = useState(0);
+  // Bumped after a guest check so the "free check" pill re-renders from storage.
+  const [, setGuestTick] = useState(0);
   const [quota, setQuota] = useState<{ used: number; limit: number } | null>(null);
   useEffect(() => {
     if (!user) { setQuota(null); return; }
@@ -359,7 +361,7 @@ function AtsDesignPreview() {
       const out = toSample(checkAts(text, jdt), jdt.trim().length > 40, { gap: hardGap(text, jdFull), region: regionNotes(jdFull, comp, wc), stuffed: stuffedWords(text) });
       setRawText(text);
       await new Promise((r) => window.setTimeout(r, Math.max(0, 1850 - (Date.now() - t0))));
-      if (!user) { guestUse(); if (guestLeft() <= 0) setWall(true); }
+      if (!user) { guestUse(); setGuestTick((n) => n + 1); if (guestLeft() <= 0) setWall(true); }
       else { try { await recordFn(); usageFn().then((u) => setQuota({ used: u.used, limit: u.limit })).catch(() => {}); } catch { /* ignore */ } }
       setReal(out);
       setPhase("done");
@@ -427,7 +429,7 @@ function AtsDesignPreview() {
       <section className="ak-hero">
         <div className="ak-wrap ak-hero-grid">
           <div>
-            <span className="ak-mono ak-rise" style={{ ["--d" as string]: "0s" }}>( ats score, no ai, 20 seconds )</span>
+            <span className="ak-mono ak-rise" style={{ ["--d" as string]: "0s" }}>( ats score, no ai, under a minute )</span>
             <h1 className="ak-h1" aria-label="The robot reads your resume first.">
               <span className="ak-ln ak-rise" style={{ ["--d" as string]: ".08s" }}>The <mark>robot</mark></span>
               <span className="ak-ln ak-rise" style={{ ["--d" as string]: ".2s" }}>reads your</span>
@@ -468,7 +470,7 @@ function AtsDesignPreview() {
         </div>
         <div ref={stageRef} className="ak-stage">
         <div data-ak data-ph-no-capture="true" className="ak-rv ak-panel ph-no-capture">
-          <span className="ak-pill" aria-live="polite">{!user ? "1 free check" : quota ? (quota.limit < 0 ? "Checks left: Unlimited" : `${Math.max(0, quota.limit - quota.used)} of ${quota.limit} left this month`) : "Checks left: ..."}</span>
+          <span className="ak-pill" aria-live="polite">{!user ? (guestLeft() > 0 ? "1 free check" : "Free check used") : quota ? (quota.limit < 0 ? "Checks left: Unlimited" : `${Math.max(0, quota.limit - quota.used)} of ${quota.limit} left this month`) : "Checks left: ..."}</span>
           <label
             className={`ak-drop ${over ? "over" : ""} ${phase === "scan" ? "scan" : ""}`}
             onDragOver={(e) => { e.preventDefault(); setOver(true); }}
